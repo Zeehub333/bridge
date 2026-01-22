@@ -1,0 +1,119 @@
+{% extends "unified_base.html" %}
+
+{% block title %}بحث الطلاب{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-users"></i>
+            بحث الطلاب
+        </h1>
+        <p class="page-subtitle">ابحث عن الطلاب المتوافقين مع متطلباتك</p>
+    </div>
+</div>
+
+<!-- Search Filters -->
+<div class="content-card" style="margin-bottom: 20px;">
+    <form action="" method="GET" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="flex: 1; min-width: 200px;">
+            <label class="form-label">المهارات</label>
+            <input type="text" name="skills" class="form-input" value="{{ request.args.get('skills', '') }}" placeholder="Python, JavaScript...">
+        </div>
+        <div style="width: 180px;">
+            <label class="form-label">التخصص</label>
+            <select name="major" class="form-input">
+                <option value="">الكل</option>
+                <option value="cs" {{ 'selected' if request.args.get('major') == 'cs' else '' }}>علوم حاسوب</option>
+                <option value="it" {{ 'selected' if request.args.get('major') == 'it' else '' }}>تقنية معلومات</option>
+                <option value="se" {{ 'selected' if request.args.get('major') == 'se' else '' }}>هندسة برمجيات</option>
+                <option value="is" {{ 'selected' if request.args.get('major') == 'is' else '' }}>نظم معلومات</option>
+            </select>
+        </div>
+        <div style="width: 150px;">
+            <label class="form-label">المستوى</label>
+            <select name="level" class="form-input">
+                <option value="">الكل</option>
+                {% for i in range(1, 9) %}
+                <option value="{{ i }}" {{ 'selected' if request.args.get('level') == i|string else '' }}>المستوى {{ i }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="height: 42px;">
+            <i class="fas fa-search"></i>
+            بحث
+        </button>
+    </form>
+</div>
+
+<!-- Results -->
+<div class="content-card">
+    <div class="card-header">
+        <h3 class="card-title">نتائج البحث ({{ students|length }} طالب)</h3>
+    </div>
+    
+    {% if students %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+        {% for student in students %}
+        <div style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; transition: all 0.2s;">
+            <div style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); padding: 20px; color: white;">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="width: 55px; height: 55px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: bold;">
+                        {{ student.full_name[0] if student.full_name else 'U' }}
+                    </div>
+                    <div style="flex: 1;">
+                        <h3 style="margin: 0; font-size: 16px;">{{ student.full_name }}</h3>
+                        <p style="margin: 4px 0 0; opacity: 0.9; font-size: 13px;">{{ student.email }}</p>
+                    </div>
+                    {% if student.avg_proficiency %}
+                    <div style="background: rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 15px; font-size: 13px;">
+                        <i class="fas fa-star" style="color: #fbbf24;"></i>
+                        {{ student.avg_proficiency|int }}%
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div style="padding: 20px;">
+                <div style="display: flex; gap: 8px; margin-bottom: 15px; color: #64748b; font-size: 13px;">
+                    <span><i class="fas fa-graduation-cap"></i> {{ student.academic_level or 'غير محدد' }}</span>
+                    <span>•</span>
+                    <span>{{ student.skills_count or 0 }} مهارات</span>
+                </div>
+                
+                {% if student.skills %}
+                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 15px;">
+                    {% for skill in student.skills[:5] %}
+                    <span style="background: #eff6ff; color: #3b82f6; padding: 4px 10px; border-radius: 15px; font-size: 12px;">
+                        {{ skill.name }}
+                    </span>
+                    {% endfor %}
+                    {% if student.skills|length > 5 %}
+                    <span style="color: #64748b; font-size: 12px;">+{{ student.skills|length - 5 }}</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                <div style="display: flex; gap: 10px;">
+                    <a href="{{ url_for('company_student_profile', student_id=student.id) }}" class="btn btn-outline" style="flex: 1;">
+                        <i class="fas fa-eye"></i>
+                        عرض الملف
+                    </a>
+                    <form action="{{ url_for('company_add_favorite', student_id=student.id) }}" method="POST">
+                        <button type="submit" class="btn btn-outline" style="padding: 10px 12px;" title="إضافة للمفضلة">
+                            <i class="fas fa-heart" style="color: {{ '#ef4444' if student.is_favorite else '#94a3b8' }};"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 60px; color: #94a3b8;">
+        <i class="fas fa-search" style="font-size: 50px; margin-bottom: 20px;"></i>
+        <h3>لا توجد نتائج</h3>
+        <p>جرب تغيير معايير البحث للحصول على نتائج أفضل</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

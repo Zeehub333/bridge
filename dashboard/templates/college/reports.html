@@ -1,0 +1,111 @@
+{% extends "unified_base.html" %}
+
+{% block title %}التقارير{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">التقارير والإحصائيات</h1>
+        <p class="page-subtitle">نظرة شاملة على أداء الكلية</p>
+    </div>
+    <button class="btn btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i>
+        طباعة
+    </button>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon students">
+            <i class="fas fa-user-graduate"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ stats.get('total_students', 0) }}</h3>
+            <p>إجمالي الطلاب</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(76, 175, 80, 0.2);">
+            <i class="fas fa-user-check" style="color: #4caf50;"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ stats.get('approved_students', 0) }}</h3>
+            <p>طلاب معتمدين</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon colleges">
+            <i class="fas fa-book"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ stats.get('total_courses', 0) }}</h3>
+            <p>المقررات</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(156, 39, 176, 0.2);">
+            <i class="fas fa-graduation-cap" style="color: #9c27b0;"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ stats.get('total_outcomes', 0) }}</h3>
+            <p>مخرجات التعلم</p>
+        </div>
+    </div>
+</div>
+
+<!-- Job Market Stats -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px;">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-briefcase" style="color: var(--info);"></i> مشاركة الطلاب في سوق العمل</h3>
+        </div>
+        <div style="text-align: center; padding: 24px;">
+            <div style="font-size: 48px; font-weight: bold; color: var(--primary);">
+                {{ stats.get('students_applied', 0) }}
+            </div>
+            <p style="color: var(--text-muted);">طالب تقدموا للفرص</p>
+            {% if stats.get('total_students', 0) > 0 %}
+            <div style="margin-top: 16px; background: rgba(255,255,255,0.1); border-radius: 10px; height: 20px; overflow: hidden;">
+                <div style="height: 100%; background: var(--primary); border-radius: 10px; width: {{ (stats.get('students_applied', 0) / stats.get('total_students', 1) * 100)|int }}%;"></div>
+            </div>
+            <p style="font-size: 14px; color: var(--text-secondary); margin-top: 8px;">
+                {{ (stats.get('students_applied', 0) / stats.get('total_students', 1) * 100)|round(1) }}% من الطلاب
+            </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-chart-bar" style="color: var(--secondary);"></i> المهارات الأكثر طلباً</h3>
+        </div>
+        {% if top_skills_demand %}
+        <div style="padding: 16px;">
+            {% for skill in top_skills_demand %}
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                <span style="width: 120px;">{{ skill.name }}</span>
+                <div style="flex: 1; background: rgba(255,255,255,0.1); border-radius: 10px; height: 24px; overflow: hidden;">
+                    <div style="height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); border-radius: 10px; width: {{ (skill.demand / top_skills_demand[0].demand * 100)|int }}%;"></div>
+                </div>
+                <span style="width: 40px; text-align: left;">{{ skill.demand }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding: 40px;">
+            <i class="fas fa-chart-bar"></i>
+            <p>لا توجد بيانات كافية</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+@media print {
+    .sidebar, .page-header button, .btn { display: none !important; }
+    .main-content { margin: 0 !important; padding: 20px !important; }
+    .card { break-inside: avoid; }
+}
+</style>
+{% endblock %}

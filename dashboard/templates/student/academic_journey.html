@@ -1,0 +1,504 @@
+{% extends "unified_base.html" %}
+
+{% block title %}رحلتي الدراسية{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-graduation-cap"></i>
+            رحلتي الدراسية
+        </h1>
+        <p class="page-subtitle">مشوارك الدراسي من السنة الأولى حتى الآن</p>
+    </div>
+</div>
+
+<!-- Summary Stats -->
+<div class="stats-grid" style="margin-bottom: 30px;">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+            <i class="fas fa-book"></i>
+        </div>
+        <div class="stat-info">
+            <span class="stat-value">{{ total_courses }}</span>
+            <span class="stat-label">مقرر مكتمل</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+            <i class="fas fa-star"></i>
+        </div>
+        <div class="stat-info">
+            <span class="stat-value">{{ total_skills }}</span>
+            <span class="stat-label">مهارة مكتسبة</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+            <i class="fas fa-award"></i>
+        </div>
+        <div class="stat-info">
+            <span class="stat-value">{{ total_evaluations }}</span>
+            <span class="stat-label">تقييم من الشركات</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+            <i class="fas fa-layer-group"></i>
+        </div>
+        <div class="stat-info">
+            <span class="stat-value">{{ current_level }}</span>
+            <span class="stat-label">المستوى الحالي</span>
+        </div>
+    </div>
+</div>
+
+<!-- Timeline -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-route"></i> المسار الدراسي</h2>
+    </div>
+    
+    <div class="academic-timeline">
+        {% for year in range(1, current_level + 1) %}
+        <div class="timeline-year {% if year == current_level %}current{% endif %}">
+            <div class="timeline-year-marker">
+                <div class="year-circle">
+                    <span>{{ year }}</span>
+                </div>
+                <div class="year-label">السنة {{ year }}</div>
+            </div>
+            
+            <div class="timeline-content">
+                {% set year_courses = courses_by_year.get(year, []) %}
+                {% if year_courses %}
+                <div class="courses-grid">
+                    {% for course in year_courses %}
+                    <div class="course-card">
+                        <div class="course-header">
+                            <span class="course-code">{{ course.code }}</span>
+                            <span class="course-semester">الفصل {{ course.semester }}</span>
+                        </div>
+                        <h4 class="course-title">{{ course.title }}</h4>
+                        
+                        {% if course.skills %}
+                        <div class="course-skills">
+                            <span class="skills-label"><i class="fas fa-star"></i> المهارات:</span>
+                            <div class="skills-list">
+                                {% for skill in course.skills %}
+                                <span class="skill-badge {% if skill.evaluation %}evaluated{% endif %}">
+                                    {{ skill.name }}
+                                    {% if skill.evaluation %}
+                                    <span class="rubric-level level-{{ skill.evaluation.level }}">
+                                        {{ skill.evaluation.level }}/4
+                                    </span>
+                                    {% endif %}
+                                </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if course.grade %}
+                        <div class="course-grade">
+                            <i class="fas fa-check-circle"></i> {{ course.grade }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="no-courses">
+                    <i class="fas fa-book-open"></i>
+                    <p>لم تسجل مقررات لهذه السنة بعد</p>
+                    {% if year == current_level %}
+                    <button class="btn btn-outline btn-sm" onclick="document.getElementById('addCourseModal').style.display='flex'">
+                        <i class="fas fa-plus"></i> إضافة مقرر
+                    </button>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Skill Evaluations Summary -->
+{% if skill_evaluations %}
+<div class="card" style="margin-top: 20px;">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-chart-bar"></i> تقييمات المهارات</h2>
+    </div>
+    <div class="evaluations-grid">
+        {% for eval in skill_evaluations %}
+        <div class="evaluation-card">
+            <div class="eval-skill">{{ eval.skill_name }}</div>
+            <div class="eval-company">
+                <i class="fas fa-building"></i> {{ eval.company_name }}
+            </div>
+            <div class="eval-rubric">
+                <div class="rubric-bar">
+                    <div class="rubric-fill" style="width: {{ (eval.level / 4) * 100 }}%;"></div>
+                </div>
+                <div class="rubric-labels">
+                    <span class="{% if eval.level >= 1 %}active{% endif %}">مبتدئ</span>
+                    <span class="{% if eval.level >= 2 %}active{% endif %}">نامي</span>
+                    <span class="{% if eval.level >= 3 %}active{% endif %}">كفء</span>
+                    <span class="{% if eval.level >= 4 %}active{% endif %}">متقدم</span>
+                </div>
+            </div>
+            {% if eval.notes %}
+            <div class="eval-notes">{{ eval.notes }}</div>
+            {% endif %}
+            <div class="eval-date">{{ eval.created_at.strftime('%Y-%m-%d') if eval.created_at else '' }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Add Course Modal -->
+<div id="addCourseModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; z-index: 1000;">
+    <div class="card" style="max-width: 500px; width: 90%;">
+        <div class="card-header">
+            <h2 class="card-title">إضافة مقرر إلى رحلتي</h2>
+            <button onclick="document.getElementById('addCourseModal').style.display='none'" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary);">&times;</button>
+        </div>
+        <form action="{{ url_for('student_add_journey_course') }}" method="POST">
+            <div class="form-group">
+                <label class="form-label">المقرر</label>
+                <select name="course_id" class="form-input" required>
+                    <option value="">اختر المقرر...</option>
+                    {% for course in available_courses %}
+                    <option value="{{ course.id }}">{{ course.code }} - {{ course.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label">السنة الدراسية</label>
+                    <select name="academic_year" class="form-input" required>
+                        {% for i in range(1, 9) %}
+                        <option value="{{ i }}" {% if i == current_level %}selected{% endif %}>السنة {{ i }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">الفصل</label>
+                    <select name="semester" class="form-input" required>
+                        <option value="1">الفصل الأول</option>
+                        <option value="2">الفصل الثاني</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">الدرجة (اختياري)</label>
+                <input type="text" name="grade" class="form-input" placeholder="A+, B, etc.">
+            </div>
+            <div class="btn-group" style="justify-content: flex-end; margin-top: 20px;">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('addCourseModal').style.display='none'">إلغاء</button>
+                <button type="submit" class="btn btn-primary">إضافة</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+/* Timeline Styles */
+.academic-timeline {
+    padding: 20px 0;
+}
+
+.timeline-year {
+    display: flex;
+    gap: 30px;
+    margin-bottom: 30px;
+    position: relative;
+}
+
+.timeline-year:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    right: 25px;
+    top: 60px;
+    bottom: -30px;
+    width: 3px;
+    background: linear-gradient(to bottom, var(--primary-color), rgba(59, 130, 246, 0.2));
+}
+
+.timeline-year.current .year-circle {
+    background: linear-gradient(135deg, #10b981, #059669);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+    50% { box-shadow: 0 0 0 15px rgba(16, 185, 129, 0); }
+}
+
+.timeline-year-marker {
+    flex-shrink: 0;
+    text-align: center;
+}
+
+.year-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.year-label {
+    font-size: 14px;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.timeline-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.courses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.course-card {
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    transition: all 0.3s ease;
+}
+
+.course-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.course-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.course-code {
+    background: var(--primary-color);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.course-semester {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.course-title {
+    margin: 0 0 12px;
+    font-size: 16px;
+    color: var(--text-primary);
+}
+
+.course-skills {
+    margin-top: 12px;
+}
+
+.skills-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: block;
+    margin-bottom: 8px;
+}
+
+.skills-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.skill-badge {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--primary-color);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.skill-badge.evaluated {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+}
+
+.rubric-level {
+    background: #10b981;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-size: 10px;
+}
+
+.rubric-level.level-1 { background: #f59e0b; }
+.rubric-level.level-2 { background: #3b82f6; }
+.rubric-level.level-3 { background: #10b981; }
+.rubric-level.level-4 { background: #8b5cf6; }
+
+.course-grade {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+    color: #10b981;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.no-courses {
+    text-align: center;
+    padding: 30px;
+    background: rgba(0,0,0,0.02);
+    border-radius: 12px;
+    color: var(--text-muted);
+}
+
+.no-courses i {
+    font-size: 32px;
+    margin-bottom: 10px;
+    display: block;
+}
+
+/* Evaluations Grid */
+.evaluations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    padding: 16px;
+}
+
+.evaluation-card {
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.eval-skill {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.eval-company {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.eval-rubric {
+    margin: 16px 0;
+}
+
+.rubric-bar {
+    height: 8px;
+    background: rgba(0,0,0,0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.rubric-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #f59e0b, #3b82f6, #10b981, #8b5cf6);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+
+.rubric-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.rubric-labels span.active {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.eval-notes {
+    font-size: 13px;
+    color: var(--text-secondary);
+    background: rgba(0,0,0,0.03);
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+.eval-date {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 10px;
+    text-align: left;
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.stat-card {
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+}
+
+.stat-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.stat-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+</style>
+{% endblock %}

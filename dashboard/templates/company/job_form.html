@@ -1,0 +1,103 @@
+{% extends "unified_base.html" %}
+
+{% block title %}{{ 'تعديل فرصة' if job else 'إضافة فرصة جديدة' }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-{{ 'edit' if job else 'plus' }}"></i>
+            {{ 'تعديل فرصة' if job else 'إضافة فرصة جديدة' }}
+        </h1>
+        <p class="page-subtitle">{{ 'تعديل بيانات الفرصة الوظيفية' if job else 'أضف فرصة عمل أو تدريب جديدة' }}</p>
+    </div>
+    <a href="{{ url_for('company_jobs') }}" class="btn btn-outline">
+        <i class="fas fa-arrow-right"></i>
+        العودة للقائمة
+    </a>
+</div>
+
+<div class="content-card">
+    <form action="{{ url_for('company_save_job', job_id=job.id) if job else url_for('company_save_job') }}" method="POST">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group" style="grid-column: span 2;">
+                <label class="form-label">عنوان الفرصة *</label>
+                <input type="text" name="title" class="form-input" value="{{ job.title if job else '' }}" required placeholder="مثال: مطور واجهات أمامية">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">نوع الفرصة *</label>
+                <select name="job_type" class="form-input" required>
+                    <option value="full_time" {{ 'selected' if job and job.job_type == 'full_time' else '' }}>دوام كامل</option>
+                    <option value="part_time" {{ 'selected' if job and job.job_type == 'part_time' else '' }}>دوام جزئي</option>
+                    <option value="internship" {{ 'selected' if job and job.job_type == 'internship' else '' }}>تدريب</option>
+                    <option value="remote" {{ 'selected' if job and job.job_type == 'remote' else '' }}>عن بعد</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">المستوى المطلوب</label>
+                <select name="level" class="form-input">
+                    <option value="">اختر المستوى</option>
+                    <option value="entry" {{ 'selected' if job and job.level == 'entry' else '' }}>مبتدئ</option>
+                    <option value="junior" {{ 'selected' if job and job.level == 'junior' else '' }}>متوسط</option>
+                    <option value="senior" {{ 'selected' if job and job.level == 'senior' else '' }}>متقدم</option>
+                </select>
+            </div>
+            
+            <div class="form-group" style="grid-column: span 2;">
+                <label class="form-label">وصف الفرصة *</label>
+                <textarea name="description" class="form-input" rows="5" required placeholder="اكتب وصفاً تفصيلياً للفرصة...">{{ job.description if job else '' }}</textarea>
+            </div>
+            
+            <div class="form-group" style="grid-column: span 2;">
+                <label class="form-label">المتطلبات</label>
+                <textarea name="requirements" class="form-input" rows="4" placeholder="المتطلبات والمؤهلات المطلوبة...">{{ job.requirements if job else '' }}</textarea>
+            </div>
+            
+            <div class="form-group" style="grid-column: span 2;">
+                <label class="form-label">المهارات المطلوبة</label>
+                <input type="text" name="required_skills" class="form-input" value="{{ job.required_skills if job else '' }}" placeholder="افصل بين المهارات بفاصلة: Python, JavaScript, React">
+                <span style="font-size: 12px; color: #64748b; margin-top: 5px; display: block;">أدخل المهارات مفصولة بفاصلة</span>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">الراتب (اختياري)</label>
+                <input type="text" name="salary" class="form-input" value="{{ job.salary if job else '' }}" placeholder="مثال: 5000-8000 ريال">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">الموقع</label>
+                <input type="text" name="location" class="form-input" value="{{ job.location if job else '' }}" placeholder="مثال: صنعاء، اليمن">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">تاريخ الإغلاق</label>
+                <input type="date" name="deadline" class="form-input" value="{{ job.deadline.strftime('%Y-%m-%d') if job and job.deadline else '' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">الحالة</label>
+                <select name="status" class="form-input">
+                    <option value="active" {{ 'selected' if not job or job.status == 'active' else '' }}>نشط</option>
+                    <option value="closed" {{ 'selected' if job and job.status == 'closed' else '' }}>مغلق</option>
+                </select>
+            </div>
+        </div>
+        
+        <div style="display: flex; gap: 15px; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i>
+                {{ 'حفظ التعديلات' if job else 'إضافة الفرصة' }}
+            </button>
+            <a href="{{ url_for('company_jobs') }}" class="btn btn-outline">إلغاء</a>
+            {% if job %}
+            <a href="{{ url_for('company_copy_job', job_id=job.id) }}" class="btn btn-outline" style="margin-right: auto;">
+                <i class="fas fa-copy"></i>
+                نسخ كنموذج جديد
+            </a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+{% endblock %}

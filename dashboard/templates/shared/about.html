@@ -1,0 +1,150 @@
+{% extends "unified_base.html" %}
+
+{% block title %}حول التطبيق{% endblock %}
+
+{% block content %}
+<div class="content-header">
+    <h2>حول التطبيق</h2>
+</div>
+
+<div class="card about-page">
+    <div class="about-header text-center">
+        <div class="app-logo-large">
+            <i class="fas fa-hub"></i>
+        </div>
+        <h3>جسر المستقبل</h3>
+        <p class="text-muted">الإصدار 1.0.0</p>
+        <div class="powered-by">
+            <span>powered by</span>
+            <strong>Amgad</strong>
+        </div>
+    </div>
+
+    <div class="about-section">
+        <h4><i class="fas fa-info-circle"></i> حول التطبيق</h4>
+        <p>
+            جسر المستقبل هو تطبيق يربط بين الطلاب والكليات والشركات، يتيح للطلاب بناء ملفاتهم المهنية وإيجاد فرص العمل، 
+            وللكليات إدارة مقرراتها وطلابها، وللشركات البحث عن الكفاءات وتقييم المناهج. 
+            منصة متكاملة لسد الفجوة بين التعليم وسوق العمل.
+        </p>
+    </div>
+
+    <div class="about-section">
+        <h4><i class="fas fa-users"></i> من نحن</h4>
+        <p>
+            نحن فريق جسر المستقبل نعمل ضمن شركة البرمجيات "أمجد". قمنا بعمل هذا التطبيق ضمن تطبيقات الحزمة التعليمية لأمجد (Amgad Education Suite) 
+            وذلك لحل الفجوة بين أصحاب العمل (الشركات) والمؤسسات التعليمية (الكليات والطلاب) وربطهم تحت واجهة واحدة، 
+            مما يتيح للطلاب إيجاد فرص عمل وللشركات إيجاد قوى عاملة متميزة.
+        </p>
+    </div>
+
+    <div class="about-section">
+        <h4><i class="fas fa-address-card"></i> اتصل بنا</h4>
+        <div class="contact-info">
+            <div class="contact-item">
+                <i class="fas fa-user"></i>
+                <div>
+                    <strong>مطور التطبيق</strong>
+                    <span>أيمن الكامل</span>
+                </div>
+            </div>
+            <div class="contact-item">
+                <i class="fas fa-phone"></i>
+                <div>
+                    <strong>الهاتف</strong>
+                    <span>778871319</span>
+                </div>
+            </div>
+            <div class="contact-item">
+                <i class="fas fa-envelope"></i>
+                <div>
+                    <strong>البريد الإلكتروني</strong>
+                    <span>ayman@amgad.com</span>
+                </div>
+            </div>
+            <div class="contact-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <div>
+                    <strong>العنوان</strong>
+                    <span>اليمن - صنعاء - مديرية معين - منطقة السنينة الغربية</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="about-section">
+                <h4><i class="fas fa-handshake"></i> الشركاء</h4>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check-circle text-primary"></i> أمجد فواز حمود</li>
+                    <li><i class="fas fa-check-circle text-primary"></i> هائل محمد مرشد</li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="about-section">
+                <h4><i class="fas fa-code"></i> فريق المشروع</h4>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-code text-secondary"></i> أسامة فاضل سعد علي</li>
+                    <li><i class="fas fa-code text-secondary"></i> حفظ الله الغليسي</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.about-header {
+    padding: 2rem;
+    background: linear-gradient(135deg, var(--primary-color) 0%, rgba(3, 169, 244, 0.45) 100%);
+    border-radius: 10px;
+    margin-bottom: 2rem;
+}
+.app-logo-large {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+.powered-by {
+    margin-top: 1rem;
+    background: rgba(255,255,255,0.2);
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+}
+.about-section {
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-radius: 10px;
+    border-right: 4px solid var(--primary-color);
+}
+.about-section h4 {
+    margin-bottom: 1rem;
+    color: #000;
+}
+.about-section p,
+.about-section li {
+    color: #000;
+}
+.contact-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+.contact-item i {
+    width: 40px;
+    height: 40px;
+    background: #e3f2fd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    margin-left: 1rem;
+}
+.contact-item div {
+    display: flex;
+    flex-direction: column;
+}
+</style>
+{% endblock %}

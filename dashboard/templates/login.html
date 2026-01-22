@@ -1,0 +1,51 @@
+{% extends "base.html" %} {% block title %}تسجيل الدخول{% endblock %} {% block
+body %}
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <img src="{{ url_for('static', filename='images/logo.png') }}" alt="جسر المستقبل" style="height: 120px; margin-bottom: 16px;">
+      <h1>جسر المستقبل</h1>
+      <p>لوحة تحكم الإدارة</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %} {% if
+    messages %} {% for category, message in messages %}
+    <div class="alert alert-{{ category }}">
+      <i class="fas fa-exclamation-circle"></i>
+      {{ message }}
+    </div>
+    {% endfor %} {% endif %} {% endwith %}
+
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="form-group">
+        <label class="form-label" for="email">البريد الإلكتروني</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          class="form-input"
+          placeholder="أدخل بريدك الإلكتروني"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">كلمة المرور</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          class="form-input"
+          placeholder="أدخل كلمة المرور"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn btn-primary login-btn">
+        <i class="fas fa-sign-in-alt"></i>
+        تسجيل الدخول
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

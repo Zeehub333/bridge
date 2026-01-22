@@ -1,0 +1,125 @@
+{% extends "unified_base.html" %}
+
+{% block title %}ملف الطالب{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="{{ url_for('college_students') }}" class="btn btn-outline">
+        <i class="fas fa-arrow-right"></i>
+        العودة للقائمة
+    </a>
+</div>
+
+{% if student %}
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 24px;">
+    <!-- Student Card -->
+    <div class="card">
+        <div style="text-align: center; padding: 20px;">
+            <div style="width: 100px; height: 100px; background: var(--primary); border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;">
+                <span style="font-size: 48px; color: white;">{{ student.full_name[0] }}</span>
+            </div>
+            <h2 style="margin: 0;">{{ student.full_name }}</h2>
+            <p style="color: var(--text-muted);">{{ student.email }}</p>
+            <span class="badge {{ 'badge-success' if student.status == 'approved' else 'badge-warning' }}">
+                {{ 'معتمد' if student.status == 'approved' else 'قيد الانتظار' }}
+            </span>
+        </div>
+        <hr style="border-color: var(--border-color); margin: 16px 0;">
+        <div style="padding: 0 16px 16px;">
+            <p><strong>التخصص:</strong> {{ student.major or '-' }}</p>
+            <p><strong>المستوى:</strong> {{ student.academic_level or '-' }}</p>
+            <p><strong>الهاتف:</strong> {{ student.phone or '-' }}</p>
+            {% if student.bio %}
+            <p><strong>نبذة:</strong> {{ student.bio }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Details -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        <!-- Skills -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-star" style="color: var(--secondary);"></i> المهارات</h3>
+            </div>
+            {% if skills %}
+            <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                {% for skill in skills %}
+                <div style="padding: 8px 16px; background: rgba(255,236,69,0.1); border-radius: 20px; display: flex; align-items: center; gap: 8px;">
+                    <span>{{ skill.name }}</span>
+                    <span class="badge" style="background: var(--primary);">{{ skill.proficiency }}%</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="color: var(--text-muted);">لا توجد مهارات مسجلة</p>
+            {% endif %}
+        </div>
+
+        <!-- Experience -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-briefcase" style="color: var(--info);"></i> الخبرات</h3>
+            </div>
+            {% if experiences %}
+            {% for exp in experiences %}
+            <div style="padding: 12px; background: rgba(255,255,255,0.03); border-radius: 8px; margin-bottom: 12px;">
+                <h4 style="margin: 0;">{{ exp.title }}</h4>
+                <p style="color: var(--text-muted); font-size: 14px; margin: 4px 0;">{{ exp.company_name or '-' }}</p>
+                <p style="color: var(--text-secondary); font-size: 12px; margin: 0;">
+                    {{ exp.start_date.strftime('%Y-%m') if exp.start_date else '?' }} - {{ exp.end_date.strftime('%Y-%m') if exp.end_date else 'حالياً' }}
+                </p>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p style="color: var(--text-muted);">لا توجد خبرات مسجلة</p>
+            {% endif %}
+        </div>
+
+        <!-- Job Applications -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-file-alt" style="color: var(--primary);"></i> التقديمات على الوظائف</h3>
+            </div>
+            {% if applications %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الوظيفة</th>
+                            <th>الشركة</th>
+                            <th>الحالة</th>
+                            <th>التاريخ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                        <tr>
+                            <td>{{ app.job_title }}</td>
+                            <td>{{ app.company_name or '-' }}</td>
+                            <td>
+                                <span class="badge {{ 'badge-success' if app.status == 'accepted' else 'badge-danger' if app.status == 'rejected' else 'badge-warning' }}">
+                                    {{ 'مقبول' if app.status == 'accepted' else 'مرفوض' if app.status == 'rejected' else 'قيد المراجعة' }}
+                                </span>
+                            </td>
+                            <td>{{ app.applied_at.strftime('%Y-%m-%d') if app.applied_at else '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="color: var(--text-muted);">لا توجد تقديمات</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <i class="fas fa-user-slash"></i>
+        <h3>الطالب غير موجود</h3>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

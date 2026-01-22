@@ -1,0 +1,152 @@
+{% extends "unified_base.html" %}
+
+{% block title %}الملف الشخصي للطالب{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-user"></i>
+            الملف الشخصي للطالب
+        </h1>
+    </div>
+    <a href="{{ url_for('company_students') }}" class="btn btn-outline">
+        <i class="fas fa-arrow-right"></i>
+        العودة
+    </a>
+</div>
+
+<div style="display: grid; grid-template-columns: 350px 1fr; gap: 20px;">
+    <!-- Sidebar Profile -->
+    <div>
+        <div class="content-card" style="text-align: center;">
+            <div style="width: 100px; height: 100px; background: linear-gradient(135deg, #3b82f6, #1d4ed8); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-size: 40px; color: white; font-weight: bold;">
+                {{ student.full_name[0] if student.full_name else 'U' }}
+            </div>
+            <h2 style="margin: 0 0 5px;">{{ student.full_name }}</h2>
+            <p style="color: #64748b; margin: 0 0 15px;">{{ student.email }}</p>
+            
+            <div style="display: flex; justify-content: center; gap: 15px; margin-bottom: 20px;">
+                {% if student.phone %}
+                <a href="tel:{{ student.phone }}" class="btn btn-outline" style="padding: 8px 15px;">
+                    <i class="fas fa-phone"></i>
+                </a>
+                {% endif %}
+                <a href="mailto:{{ student.email }}" class="btn btn-primary" style="padding: 8px 15px;">
+                    <i class="fas fa-envelope"></i>
+                    تواصل
+                </a>
+                <form action="{{ url_for('company_add_favorite', student_id=student.id) }}" method="POST">
+                    <button type="submit" class="btn btn-outline" style="padding: 8px 15px;">
+                        <i class="fas fa-heart" style="color: {{ '#ef4444' if is_favorite else '#94a3b8' }};"></i>
+                    </button>
+                </form>
+            </div>
+            
+            <div style="text-align: right; border-top: 1px solid #e2e8f0; padding-top: 15px;">
+                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9;">
+                    <span style="color: #64748b;">المستوى</span>
+                    <strong>{{ student.academic_level or 'غير محدد' }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9;">
+                    <span style="color: #64748b;">التخصص</span>
+                    <strong>{{ student.major or 'غير محدد' }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 8px 0;">
+                    <span style="color: #64748b;">الهاتف</span>
+                    <strong>{{ student.phone or 'غير محدد' }}</strong>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="content-card">
+            <h4 style="margin: 0 0 15px;">إجراءات سريعة</h4>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <a href="{{ url_for('company_evaluate_student', student_id=student.id) }}" class="btn btn-outline" style="justify-content: flex-start; gap: 10px;">
+                    <i class="fas fa-star"></i>
+                    إضافة تقييم
+                </a>
+                <a href="mailto:{{ student.email }}" class="btn btn-outline" style="justify-content: flex-start; gap: 10px;">
+                    <i class="fas fa-envelope"></i>
+                    إرسال رسالة
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div>
+        <!-- Bio -->
+        {% if student.bio %}
+        <div class="content-card">
+            <h4 style="margin: 0 0 10px;"><i class="fas fa-user"></i> نبذة</h4>
+            <p style="margin: 0; line-height: 1.8; color: #475569;">{{ student.bio }}</p>
+        </div>
+        {% endif %}
+        
+        <!-- Skills -->
+        <div class="content-card">
+            <h4 style="margin: 0 0 15px;"><i class="fas fa-code"></i> المهارات</h4>
+            {% if skills %}
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                {% for skill in skills %}
+                <div style="display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 10px 15px; border-radius: 10px;">
+                    <span style="font-weight: 500; color: black;">{{ skill.name }}</span>
+                    <div style="width: 60px; height: 6px; background: #e2e8f0; border-radius: 3px;">
+                        <div style="width: {{ skill.proficiency }}%; height: 100%; background: {{ '#22c55e' if skill.proficiency >= 80 else '#3b82f6' if skill.proficiency >= 60 else '#f97316' }}; border-radius: 3px;"></div>
+                    </div>
+                    <span style="font-size: 12px; color: #64748b;">{{ skill.proficiency }}%</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="color: #94a3b8; text-align: center; padding: 20px;">لا توجد مهارات مسجلة</p>
+            {% endif %}
+        </div>
+        
+        <!-- Experiences -->
+        <div class="content-card">
+            <h4 style="margin: 0 0 15px;"><i class="fas fa-briefcase"></i> الخبرات</h4>
+            {% if experiences %}
+            {% for exp in experiences %}
+            <div style="border-right: 3px solid #3b82f6; padding-right: 15px; margin-bottom: 20px;">
+                <h5 style="margin: 0 0 5px;">{{ exp.title }}</h5>
+                <p style="margin: 0 0 5px; color: #64748b; font-size: 14px;">{{ exp.company_name }}</p>
+                <p style="margin: 0 0 10px; font-size: 13px; color: #94a3b8;">
+                    {{ exp.start_date.strftime('%Y-%m') if exp.start_date else '' }} - {{ exp.end_date.strftime('%Y-%m') if exp.end_date else 'الآن' }}
+                </p>
+                {% if exp.description %}
+                <p style="margin: 0; font-size: 14px; color: #475569;">{{ exp.description }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+            {% else %}
+            <p style="color: #94a3b8; text-align: center; padding: 20px;">لا توجد خبرات مسجلة</p>
+            {% endif %}
+        </div>
+        
+        <!-- Previous Evaluations -->
+        {% if evaluations %}
+        <div class="content-card">
+            <h4 style="margin: 0 0 15px;"><i class="fas fa-star"></i> تقييماتنا السابقة</h4>
+            {% for ev in evaluations %}
+            <div style="background: #f8fafc; padding: 15px; border-radius: 10px; margin-bottom: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span style="color: #64748b; font-size: 13px;">{{ ev.created_at.strftime('%Y-%m-%d') if ev.created_at else '' }}</span>
+                    <div style="color: #f59e0b;">
+                        {% for i in range(5) %}
+                        <i class="fas fa-star" style="color: {{ '#f59e0b' if i < ev.rating else '#e2e8f0' }};"></i>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% if ev.comment %}
+                <p style="margin: 0; font-size: 14px;">{{ ev.comment }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

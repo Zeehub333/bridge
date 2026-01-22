@@ -1,0 +1,77 @@
+{% extends "unified_base.html" %}
+
+{% block title %}المتقدمين للفرصة{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">المتقدمين للفرصة: {{ job.title }}</h1>
+        <p class="page-subtitle">عرض وإدارة طلبات التقديم</p>
+    </div>
+    <a href="{{ url_for('admin_jobs') }}" class="btn btn-outline">
+        <i class="fas fa-arrow-right"></i>
+        العودة للفرص
+    </a>
+</div>
+
+<div class="card">
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>اسم الطالب</th>
+                    <th>البريد الإلكتروني</th>
+                    <th>التخصص</th>
+                    <th>المستوى</th>
+                    <th>تاريخ التقديم</th>
+                    <th>الحالة</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applicants %}
+                <tr>
+                    <td><strong>{{ app.full_name }}</strong></td>
+                    <td>{{ app.email }}</td>
+                    <td>{{ app.major or '-' }}</td>
+                    <td>{{ app.academic_level or '-' }}</td>
+                    <td>{{ app.applied_at.strftime('%Y-%m-%d') if app.applied_at else '-' }}</td>
+                    <td>
+                        <span class="badge {{ 'badge-success' if app.status == 'accepted' else 'badge-danger' if app.status == 'rejected' else 'badge-warning' }}">
+                            {{ 'مقبول' if app.status == 'accepted' else 'مرفوض' if app.status == 'rejected' else 'قيد المراجعة' }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="btn-group">
+                            {% if app.status != 'accepted' %}
+                            <form action="{{ url_for('update_applicant_status', app_id=app.id) }}" method="POST" style="display:inline">
+                                <input type="hidden" name="status" value="accepted">
+                                <button type="submit" class="btn btn-sm btn-success">
+                                    <i class="fas fa-check"></i> قبول
+                                </button>
+                            </form>
+                            {% endif %}
+                            {% if app.status != 'rejected' %}
+                            <form action="{{ url_for('update_applicant_status', app_id=app.id) }}" method="POST" style="display:inline">
+                                <input type="hidden" name="status" value="rejected">
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="fas fa-times"></i> رفض
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 40px;">
+                        <i class="fas fa-users" style="font-size: 48px; color: var(--text-muted);"></i>
+                        <p style="margin-top: 16px;">لا يوجد متقدمين لهذه الفرصة</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

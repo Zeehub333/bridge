@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CV - {{ student.full_name if student else 'الاسم' }}</title>
+  <style>
+    @page { size: A4; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: #f5f7fb;
+      color: #0b1220;
+    }
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 10mm auto;
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 8px 28px rgba(0,0,0,.10);
+      overflow: hidden;
+    }
+    @media print {
+      body { background: #fff; }
+      .page { margin: 0; box-shadow: none; border-radius: 0; }
+    }
+
+    header {
+      padding: 14mm 12mm 10mm;
+      background: linear-gradient(135deg, #0ea5e9, #1e40af);
+      color: #fff;
+    }
+    .top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+    h1 { margin: 0; font-size: 26px; font-weight: 900; }
+    .role { margin: 4px 0 0; opacity: .9; font-size: 13px; }
+    .contact {
+      display: grid;
+      gap: 4px;
+      font-size: 11.5px;
+      text-align: left;
+      direction: ltr;
+    }
+
+    .content {
+      padding: 10mm 12mm 14mm;
+      display: grid;
+      grid-template-columns: 1fr 68mm;
+      gap: 12mm;
+    }
+
+    .card {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #fff;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #0b1220;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #1e40af;
+      display: inline-block;
+    }
+
+    .summary { margin: 0; font-size: 12.5px; line-height: 1.8; color: #111827; }
+    .item { margin-top: 10px; }
+    .row {
+      display: flex; justify-content: space-between; gap: 10px; align-items: baseline;
+    }
+    .row h4 { margin: 0; font-size: 12.6px; font-weight: 800; }
+    .row span { font-size: 11px; color: #6b7280; white-space: nowrap; }
+    ul { margin: 0; padding: 0 18px 0 0; }
+    li { margin: 3px 0; font-size: 12px; line-height: 1.7; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      color: #1e40af;
+      padding: 5px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <header>
+      <div class="top">
+        <div>
+          <h1>{{ student.full_name if student else 'الاسم' }}</h1>
+          <p class="role">مطور برمجيات</p>
+        </div>
+        <div class="contact">
+          <div>{{ student.phone if student and student.phone else '+967 XXX' }}</div>
+          <div>{{ student.email if student else '' }}</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <div>
+        <div class="card">
+          <h2 class="section-title"><span class="dot"></span>الملخص</h2>
+          <p class="summary">
+            {{ student.bio if student and student.bio else 'ملخص موجز عن خبراتي.' }}
+          </p>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title"><span class="dot"></span>الخبرات</h2>
+          {% for exp in experiences %}
+          <div class="item">
+            <div class="row">
+              <h4>{{ exp.title }} — {{ exp.company_name }}</h4>
+              <span>{{ exp.start_date.strftime('%Y') if exp.start_date else '' }} - {{ exp.end_date.strftime('%Y') if exp.end_date else 'الآن' }}</span>
+            </div>
+            {% if exp.description %}
+            <ul><li>{{ exp.description }}</li></ul>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <aside>
+        <div class="card">
+          <h2 class="section-title"><span class="dot"></span>المهارات</h2>
+          <div class="tags">
+            {% for skill in skills %}
+            <span class="tag">{{ skill.name }}</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title"><span class="dot"></span>اللغات</h2>
+          <p>العربية - ممتاز</p>
+          <p>English - جيد جداً</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</body>
+</html>

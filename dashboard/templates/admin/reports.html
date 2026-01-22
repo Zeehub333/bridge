@@ -1,0 +1,173 @@
+{% extends "unified_base.html" %}
+
+{% block title %}التقارير والإحصائيات{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">التقارير والإحصائيات الشاملة</h1>
+        <p class="page-subtitle">نظرة شاملة على أداء النظام</p>
+    </div>
+    <button class="btn btn-primary" onclick="window.print()">
+        <i class="fas fa-print"></i>
+        طباعة التقرير
+    </button>
+</div>
+
+<!-- Main Stats Grid -->
+<div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+    <div class="stat-card">
+        <div class="stat-icon students">
+            <i class="fas fa-user-graduate"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ stats.total_students or 0 }}</h3>
+            <p>إجمالي الطلاب</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon colleges">
+            <i class="fas fa-university"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ stats.total_colleges or 0 }}</h3>
+            <p>الكليات المسجلة</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon companies">
+            <i class="fas fa-building"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ stats.total_companies or 0 }}</h3>
+            <p>الشركات المسجلة</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon pending">
+            <i class="fas fa-user-plus"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ stats.new_users_30days or 0 }}</h3>
+            <p>تسجيلات جديدة (30 يوم)</p>
+        </div>
+    </div>
+</div>
+
+<!-- Jobs Stats -->
+<div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 24px;">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+            <i class="fas fa-briefcase"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ stats.total_jobs or 0 }}</h3>
+            <p>إجمالي الفرص</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+            <i class="fas fa-file-alt"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ stats.total_applications or 0 }}</h3>
+            <p>إجمالي الطلبات</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #11998e, #38ef7d);">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ stats.accepted_applications or 0 }}</h3>
+            <p>طلبات مقبولة</p>
+        </div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px;">
+    <!-- Top Skills -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-star" style="color: var(--secondary);"></i>
+                أكثر المهارات شيوعاً
+            </h2>
+        </div>
+        {% if top_skills %}
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            {% for skill in top_skills %}
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span style="min-width: 120px;">{{ skill.name }}</span>
+                <div style="flex: 1; background: rgba(255,255,255,0.1); border-radius: 8px; height: 24px; overflow: hidden;">
+                    <div style="height: 100%; width: {{ (skill.count / top_skills[0].count * 100) if top_skills else 0 }}%; background: linear-gradient(90deg, var(--primary), var(--primary-light)); border-radius: 8px;"></div>
+                </div>
+                <span class="badge badge-info">{{ skill.count }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="color: var(--text-muted); text-align: center;">لا توجد بيانات</p>
+        {% endif %}
+    </div>
+    
+    <!-- Applications by Status -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-chart-pie" style="color: var(--secondary);"></i>
+                حالة الطلبات
+            </h2>
+        </div>
+        {% if app_by_status %}
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            {% for item in app_by_status %}
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                <span class="badge {{ 'badge-success' if item.status == 'accepted' else 'badge-danger' if item.status == 'rejected' else 'badge-warning' }}" style="font-size: 14px;">
+                    {{ 'مقبول' if item.status == 'accepted' else 'مرفوض' if item.status == 'rejected' else 'قيد المراجعة' }}
+                </span>
+                <strong style="font-size: 24px;">{{ item.count }}</strong>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="color: var(--text-muted); text-align: center;">لا توجد بيانات</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Additional Stats -->
+<div class="stats-grid" style="grid-template-columns: repeat(2, 1fr); margin-top: 24px;">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #fa709a, #fee140);">
+            <i class="fas fa-book"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ stats.total_courses or 0 }}</h3>
+            <p>إجمالي المقررات</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #a8edea, #fed6e3);">
+            <i class="fas fa-lightbulb"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ stats.total_skills or 0 }}</h3>
+            <p>المهارات المسجلة</p>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .sidebar, .page-header .btn { display: none !important; }
+    .main-content { margin: 0 !important; padding: 20px !important; }
+}
+</style>
+{% endblock %}

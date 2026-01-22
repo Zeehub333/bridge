@@ -1,0 +1,102 @@
+{% extends "unified_base.html" %}
+
+{% block title %}لوحتي{% endblock %}
+{% block taskbar_icon %}home{% endblock %}
+{% block taskbar_color %}#22c55e{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">مرحباً، {{ session.get('user_name', 'الطالب') }} 👋</h1>
+        <p class="page-subtitle">بوابتك نحو المستقبل المهني</p>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon colleges">
+            <i class="fas fa-graduation-cap"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ student.major if student else 'غير محدد' }}</h3>
+            <p>التخصص</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon students">
+            <i class="fas fa-layer-group"></i>
+        </div>
+        <div class="stat-info">
+            <h3>المستوى {{ student.academic_level if student else '-' }}</h3>
+            <p>المستوى الأكاديمي</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon pending">
+            <i class="fas fa-star"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ skills_count }}</h3>
+            <p>المهارات</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon companies">
+            <i class="fas fa-briefcase"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ exp_count }}</h3>
+            <p>الخبرات</p>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Links -->
+<div class="cards-flex-container">
+<div class="card" style="margin-top: 24px;">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-bolt" style="color: var(--secondary);"></i>
+            إجراءات سريعة
+        </h2>
+    </div>
+    <div class="btn-group">
+        <a href="{{ url_for('student_jobs') }}" class="btn btn-primary">
+            <i class="fas fa-briefcase"></i>
+            تصفح فرص العمل
+        </a>
+        <a href="{{ url_for('student_skills') }}" class="btn btn-outline">
+            <i class="fas fa-plus"></i>
+            إضافة مهارة
+        </a>
+        <a href="{{ url_for('student_experience') }}" class="btn btn-outline">
+            <i class="fas fa-plus"></i>
+            إضافة خبرة
+        </a>
+        <a href="{{ url_for('student_cv') }}" class="btn btn-success">
+            <i class="fas fa-file-pdf"></i>
+            عرض السيرة الذاتية
+        </a>
+    </div>
+</div>
+
+<!-- Account Status -->
+{% if student and student.status == 'pending' %}
+<div class="card" style="margin-top: 24px; border-color: var(--warning);">
+    <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="width: 50px; height: 50px; background: rgba(210, 153, 34, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-clock" style="color: var(--warning); font-size: 24px;"></i>
+        </div>
+        <div>
+            <h3 style="margin: 0;">حسابك قيد المراجعة</h3>
+            <p style="margin: 4px 0 0; color: var(--text-secondary);">سيتم إشعارك عبر البريد الإلكتروني عند تأكيد حسابك من قبل الكلية</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+</div>
+{% endblock %}

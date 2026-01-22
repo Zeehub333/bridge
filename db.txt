@@ -1,0 +1,202 @@
+-- Database Schema for FutureBridge (جسر المستقبل)
+
+-- Users Table (Base for all actors)
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    full_name VARCHAR(255) NOT NULL,
+    role VARCHAR(50) CHECK (role IN ('student', 'college', 'company')) NOT NULL,
+    phone VARCHAR(50),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Student Profiles
+CREATE TABLE students (
+    user_id INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    student_university_id VARCHAR(50),
+    academic_level INT,
+    bio TEXT,
+    profile_picture VARCHAR(255)
+);
+
+-- College Profiles
+CREATE TABLE colleges (
+    user_id INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    college_name VARCHAR(255),
+    description TEXT,
+    website VARCHAR(255)
+);
+
+-- Company Profiles
+CREATE TABLE companies (
+    user_id INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    company_name VARCHAR(255),
+    industry VARCHAR(100),
+    description TEXT,
+    website VARCHAR(255),
+    logo VARCHAR(255),
+    primary_color VARCHAR(20) DEFAULT '#3b82f6',
+    secondary_color VARCHAR(20) DEFAULT '#1e293b'
+);
+
+-- Courses (Study Plan)
+CREATE TABLE courses (
+    id SERIAL PRIMARY KEY,
+    college_id INT REFERENCES colleges(user_id),
+    code VARCHAR(20) NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    level INT NOT NULL,
+    description TEXT,
+    skills_covered TEXT -- Comma separated or JSONb
+);
+
+-- Skills
+CREATE TABLE skills (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) UNIQUE NOT NULL
+);
+
+-- Student Skills
+CREATE TABLE student_skills (
+    student_id INT REFERENCES students(user_id) ON DELETE CASCADE,
+    skill_id INT REFERENCES skills(id) ON DELETE CASCADE,
+    proficiency INT CHECK (proficiency BETWEEN 1 AND 100), -- Percentage
+    PRIMARY KEY (student_id, skill_id)
+);
+
+-- Experience (Career Path)
+CREATE TABLE user_experiences (
+    id SERIAL PRIMARY KEY,
+    student_id INT REFERENCES students(user_id) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL,
+    company_name VARCHAR(255),
+    start_date DATE,
+    end_date DATE,
+    description TEXT
+);
+
+-- Job Opportunities
+CREATE TABLE jobs (
+    id SERIAL PRIMARY KEY,
+    company_id INT REFERENCES companies(user_id) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    required_major VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Job Applications
+CREATE TABLE job_applications (
+    id SERIAL PRIMARY KEY,
+    job_id INT REFERENCES jobs(id) ON DELETE CASCADE,
+    student_id INT REFERENCES students(user_id) ON DELETE CASCADE,
+    status VARCHAR(50) DEFAULT 'pending', -- pending, accepted, rejected
+    applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Curriculum Recommendations (Company -> College)
+CREATE TABLE curriculum_reviews (
+    id SERIAL PRIMARY KEY,
+    company_id INT REFERENCES companies(user_id),
+    college_id INT REFERENCES colleges(user_id),
+    recommendation TEXT,
+    rating INT CHECK (rating BETWEEN 1 AND 5),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Student Evaluations (Company -> Student)
+CREATE TABLE student_evaluations (
+    id SERIAL PRIMARY KEY,
+    company_id INT REFERENCES companies(user_id),
+    student_id INT REFERENCES students(user_id),
+    rating INT CHECK (rating BETWEEN 1 AND 5),
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Student Projects
+CREATE TABLE student_projects (
+    id SERIAL PRIMARY KEY,
+    student_id INT REFERENCES students(user_id) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    documentation_filename VARCHAR(255),
+    implementation_filename VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Initial Data Seeding
+INSERT INTO users (email, password_hash, full_name, role) VALUES 
+('student@test.com', 'hashed_pass', 'Ahmed Ali', 'student'),
+('college@test.com', 'hashed_pass', 'College of IT', 'college'),
+('company@test.com', 'hashed_pass', 'Tech Solutions Inc', 'company');
+
+INSERT INTO students (user_id, student_university_id, academic_level) VALUES (1, 'S2024001', 4);
+INSERT INTO colleges (user_id, college_name) VALUES (2, 'College of Information Technology');
+INSERT INTO companies (user_id, company_name, industry) VALUES (3, 'Future Tech', 'Software Development');
+
+INSERT INTO skills (name) VALUES ('Flutter'), ('PostgreSQL'), ('Python'), ('Project Management');
+
+INSERT INTO student_skills (student_id, skill_id, proficiency) VALUES (1, 1, 85), (1, 2, 70);
+
+-- Notifications
+CREATE TABLE notifications (
+    id SERIAL PRIMARY KEY,
+    user_id INT REFERENCES users(id), -- For specific user
+    recipient_type VARCHAR(50), -- 'student', 'company', 'college', 'all'
+    recipient_id INT, -- specific entity id if needed
+    title VARCHAR(255),
+    message TEXT,
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Messages
+CREATE TABLE messages (
+    id SERIAL PRIMARY KEY,
+    sender_id INT REFERENCES users(id) ON DELETE CASCADE,
+    recipient_id INT REFERENCES users(id) ON DELETE CASCADE,
+    subject VARCHAR(255),
+    content TEXT,
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Course-Skill Mapping (Academic Journey)
+CREATE TABLE course_skills (
+    id SERIAL PRIMARY KEY,
+    course_id INT REFERENCES courses(id) ON DELETE CASCADE,
+    skill_id INT REFERENCES skills(id) ON DELETE CASCADE,
+    UNIQUE(course_id, skill_id)
+);
+
+-- Student Courses (Academic Journey)
+CREATE TABLE student_courses (
+    id SERIAL PRIMARY KEY,
+    student_id INT REFERENCES students(user_id) ON DELETE CASCADE,
+    course_id INT REFERENCES courses(id) ON DELETE CASCADE,
+    academic_year INT NOT NULL,
+    semester INT DEFAULT 1,
+    grade VARCHAR(10),
+    status VARCHAR(20) DEFAULT 'completed',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(student_id, course_id)
+);
+
+-- Skill Evaluations with Rubrics (Academic Journey)
+CREATE TABLE skill_evaluations (
+    id SERIAL PRIMARY KEY,
+    company_id INT REFERENCES companies(user_id) ON DELETE CASCADE,
+    student_id INT REFERENCES students(user_id) ON DELETE CASCADE,
+    skill_id INT REFERENCES skills(id) ON DELETE CASCADE,
+    course_id INT REFERENCES courses(id),
+    level INT CHECK (level BETWEEN 1 AND 4) NOT NULL,
+    -- 1 = مبتدئ (Beginning)
+    -- 2 = نامي (Developing)
+    -- 3 = كفء (Competent)
+    -- 4 = متقدم (Advanced)
+    criteria_scores JSONB,
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

@@ -1,0 +1,164 @@
+{% extends "unified_base.html" %}
+
+{% block title %}إدارة المستخدمين{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">إدارة المستخدمين</h1>
+        <p class="page-subtitle">عرض وإدارة جميع مستخدمي النظام</p>
+    </div>
+    <button class="btn btn-primary" onclick="document.getElementById('addModal').style.display='flex'">
+        <i class="fas fa-plus"></i>
+        إضافة مستخدم
+    </button>
+</div>
+
+<!-- Filter Tabs -->
+<div class="tabs" style="margin-bottom: 20px;">
+    <button class="tab-btn active" onclick="filterUsers('all')">الكل</button>
+    <button class="tab-btn" onclick="filterUsers('student')">الطلاب</button>
+    <button class="tab-btn" onclick="filterUsers('college')">الكليات</button>
+    <button class="tab-btn" onclick="filterUsers('company')">الشركات</button>
+</div>
+
+<div class="card">
+    <div class="table-container">
+        <table id="usersTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>الاسم</th>
+                    <th>البريد الإلكتروني</th>
+                    <th>الدور</th>
+                    <th>الهاتف</th>
+                    <th>تاريخ التسجيل</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr data-role="{{ user.role }}">
+                    <td>{{ user.id }}</td>
+                    <td><strong>{{ user.full_name }}</strong></td>
+                    <td>{{ user.email }}</td>
+                    <td>
+                        <span class="badge {{ 'badge-info' if user.role == 'student' else 'badge-success' if user.role == 'college' else 'badge-warning' }}">
+                            {{ 'طالب' if user.role == 'student' else 'كلية' if user.role == 'college' else 'شركة' }}
+                        </span>
+                    </td>
+                    <td>{{ user.phone or '-' }}</td>
+                    <td>{{ user.created_at.strftime('%Y-%m-%d') if user.created_at else '-' }}</td>
+                    <td>
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-outline" onclick="editUser({{ user.id }}, '{{ user.full_name }}', '{{ user.phone or '' }}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <form action="{{ url_for('delete_user', user_id=user.id) }}" method="POST" style="display:inline">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('هل أنت متأكد من حذف هذا المستخدم؟')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 40px;">
+                        <i class="fas fa-users" style="font-size: 48px; color: var(--text-muted);"></i>
+                        <p style="margin-top: 16px;">لا يوجد مستخدمين</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div id="addModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; z-index: 1000;">
+    <div class="card" style="max-width: 500px; width: 90%;">
+        <div class="card-header">
+            <h2 class="card-title">إضافة مستخدم جديد</h2>
+            <button onclick="document.getElementById('addModal').style.display='none'" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary);">&times;</button>
+        </div>
+        <form action="{{ url_for('add_user') }}" method="POST">
+            <div class="form-group">
+                <label class="form-label">الاسم الكامل *</label>
+                <input type="text" name="full_name" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">البريد الإلكتروني *</label>
+                <input type="email" name="email" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">كلمة المرور *</label>
+                <input type="password" name="password" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">الدور *</label>
+                <select name="role" class="form-input" required>
+                    <option value="student">طالب</option>
+                    <option value="college">كلية</option>
+                    <option value="company">شركة</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">الهاتف</label>
+                <input type="tel" name="phone" class="form-input">
+            </div>
+            <div class="btn-group" style="justify-content: flex-end; margin-top: 20px;">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('addModal').style.display='none'">إلغاء</button>
+                <button type="submit" class="btn btn-primary">حفظ</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; z-index: 1000;">
+    <div class="card" style="max-width: 500px; width: 90%;">
+        <div class="card-header">
+            <h2 class="card-title">تعديل المستخدم</h2>
+            <button onclick="document.getElementById('editModal').style.display='none'" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary);">&times;</button>
+        </div>
+        <form id="editForm" method="POST">
+            <div class="form-group">
+                <label class="form-label">الاسم الكامل</label>
+                <input type="text" name="full_name" id="edit_name" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">الهاتف</label>
+                <input type="tel" name="phone" id="edit_phone" class="form-input">
+            </div>
+            <div class="btn-group" style="justify-content: flex-end; margin-top: 20px;">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('editModal').style.display='none'">إلغاء</button>
+                <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function editUser(id, name, phone) {
+    document.getElementById('editForm').action = '/admin/users/edit/' + id;
+    document.getElementById('edit_name').value = name;
+    document.getElementById('edit_phone').value = phone;
+    document.getElementById('editModal').style.display = 'flex';
+}
+
+function filterUsers(role) {
+    const rows = document.querySelectorAll('#usersTable tbody tr');
+    const btns = document.querySelectorAll('.tab-btn');
+    btns.forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    rows.forEach(row => {
+        if (role === 'all' || row.dataset.role === role) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}

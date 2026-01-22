@@ -1,0 +1,188 @@
+{% extends "unified_base.html" %}
+
+{% block title %}مشاريعي{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">مشاريعي</h1>
+        <p class="page-subtitle">أضف وأدر مشاريعك وإنجازاتك</p>
+    </div>
+
+</div>
+
+{% if projects %}
+<div class="cards-flex-container">
+    {% for project in projects %}
+    <div class="card project-card">
+        <div class="card-header">
+            <h3 class="card-title">{{ project.title }}</h3>
+            <span class="text-muted" style="font-size: 0.8rem;">{{ project.created_at.strftime('%Y-%m-%d') }}</span>
+        </div>
+        <div class="card-body">
+            <p class="project-description">{{ project.description }}</p>
+            
+            <div class="project-files">
+                {% if project.documentation_filename %}
+                <a href="{{ url_for('download_project_file', project_id=project.id, file_type='doc') }}" class="file-link file-pdf">
+                    <i class="fas fa-file-pdf"></i>
+                    <span>ملف التوثيق</span>
+                </a>
+                {% endif %}
+                
+                {% if project.implementation_filename %}
+                <a href="{{ url_for('download_project_file', project_id=project.id, file_type='impl') }}" class="file-link file-zip">
+                    <i class="fas fa-file-archive"></i>
+                    <span>ملفات المشروع</span>
+                </a>
+                {% endif %}
+                
+                <button onclick="copyLink('{{ url_for('public_project', project_id=project.id, _external=True) }}')" class="file-link share-btn" style="border: none; cursor: pointer;">
+                    <i class="fas fa-share-alt"></i>
+                    <span>نسخ الرابط</span>
+                </button>
+            </div>
+        </div>
+        <div class="card-footer" style="display: flex; justify-content: flex-end; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+            <form action="{{ url_for('delete_project', project_id=project.id) }}" method="POST">
+                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('هل أنت متأكد من حذف هذا المشروع؟')">
+                    <i class="fas fa-trash"></i>
+                    حذف
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <i class="fas fa-project-diagram"></i>
+        <h3>لم تضف أي مشاريع بعد</h3>
+        <p>ابدأ بإضافة مشاريعك المميزة لتعزيز ملفك الشخصي</p>
+    </div>
+</div>
+{% endif %}
+
+<!-- Add Project Modal -->
+<div id="addProjectModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; z-index: 1000;">
+    <div class="card" style="max-width: 600px; width: 90%; max-height: 90vh; overflow-y: auto;">
+        <div class="card-header">
+            <h2 class="card-title">إضافة مشروع جديد</h2>
+            <button onclick="document.getElementById('addProjectModal').style.display='none'" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary);">&times;</button>
+        </div>
+        <form action="{{ url_for('add_project') }}" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label class="form-label">اسم المشروع</label>
+                <input type="text" name="title" class="form-input" required placeholder="عنوان المشروع">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">وصف المشروع</label>
+                <textarea name="description" class="form-input" rows="4" placeholder="اكتب وصفاً مختصراً للمشروع..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">ملف التوثيق / البحث (PDF)</label>
+                <div class="file-upload-wrapper">
+                    <input type="file" name="documentation" accept=".pdf" class="form-input">
+                    <small class="text-muted">يقبل ملفات PDF فقط</small>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">ملفات المشروع (ZIP)</label>
+                <div class="file-upload-wrapper">
+                    <input type="file" name="implementation" accept=".zip" class="form-input">
+                    <small class="text-muted">يقبل ملفات ZIP فقط</small>
+                </div>
+            </div>
+            
+            <div class="btn-group" style="justify-content: flex-end; margin-top: 20px;">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('addProjectModal').style.display='none'">إلغاء</button>
+                <button type="submit" class="btn btn-primary">إضافة المشروع</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .grid-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+    }
+    
+    .project-description {
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+    
+    .project-files {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 1rem;
+    }
+    
+    .file-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+    
+    .file-pdf {
+        background-color: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+    }
+    
+    .file-zip {
+        background-color: rgba(255, 193, 7, 0.1);
+        color: #ffc107;
+    }
+    
+    .share-btn {
+        background-color: rgba(79, 70, 229, 0.1);
+        color: var(--primary);
+    }
+    
+    .file-link:hover {
+        transform: translateY(-2px);
+    }
+</style>
+
+<script>
+function copyLink(url) {
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => {
+            alert('تم نسخ الرابط بنجاح');
+        }).catch(err => {
+            console.error('Failed to copy: ', err);
+            prompt('انسخ الرابط التالي:', url);
+        });
+    } else {
+        prompt('انسخ الرابط التالي:', url);
+    }
+}
+
+
+// Enable Add Button for this page
+document.addEventListener('DOMContentLoaded', function() {
+    const addBtn = document.getElementById('addBtn');
+    if(addBtn) {
+        addBtn.style.display = 'flex';
+        addBtn.title = 'إضافة مشروع';
+    }
+    
+    window.onAddButtonClick = function() {
+        document.getElementById('addProjectModal').style.display = 'flex';
+    };
+});
+</script>
+{% endblock %}

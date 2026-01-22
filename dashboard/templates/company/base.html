@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}لوحة الشركة{% endblock %} - جسر المستقبل</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    {% block body %}
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="logo">🏢</div>
+                <h1>{{ session.get('company_name', 'الشركة') }}</h1>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="{{ url_for('company_home') }}" class="nav-item {{ 'active' if request.endpoint == 'company_home' else '' }}">
+                    <i class="fas fa-home"></i>
+                    <span>الرئيسية</span>
+                </a>
+                
+                <div class="nav-section-title">إدارة الفرص</div>
+                <a href="{{ url_for('company_jobs') }}" class="nav-item {{ 'active' if request.endpoint == 'company_jobs' else '' }}">
+                    <i class="fas fa-briefcase"></i>
+                    <span>الفرص الوظيفية</span>
+                </a>
+                <a href="{{ url_for('company_applications') }}" class="nav-item {{ 'active' if request.endpoint == 'company_applications' else '' }}">
+                    <i class="fas fa-file-alt"></i>
+                    <span>طلبات التقديم</span>
+                </a>
+                
+                <div class="nav-section-title">الطلاب</div>
+                <a href="{{ url_for('company_students') }}" class="nav-item {{ 'active' if request.endpoint == 'company_students' else '' }}">
+                    <i class="fas fa-users"></i>
+                    <span>بحث الطلاب</span>
+                </a>
+                <a href="{{ url_for('company_evaluations') }}" class="nav-item {{ 'active' if request.endpoint == 'company_evaluations' else '' }}">
+                    <i class="fas fa-star"></i>
+                    <span>تقييم الطلاب</span>
+                </a>
+                <a href="{{ url_for('company_skill_evaluations') }}" class="nav-item {{ 'active' if request.endpoint == 'company_skill_evaluations' else '' }}">
+                    <i class="fas fa-clipboard-check"></i>
+                    <span>تقييم المهارات</span>
+                </a>
+                <a href="{{ url_for('company_favorites') }}" class="nav-item {{ 'active' if request.endpoint == 'company_favorites' else '' }}">
+                    <i class="fas fa-heart"></i>
+                    <span>المفضلة</span>
+                </a>
+                
+                <div class="nav-section-title">المناهج</div>
+                <a href="{{ url_for('company_courses') }}" class="nav-item {{ 'active' if request.endpoint == 'company_courses' else '' }}">
+                    <i class="fas fa-book"></i>
+                    <span>تغذية المناهج</span>
+                </a>
+                
+                <div class="nav-section-title">أخرى</div>
+                <a href="{{ url_for('company_inbox') }}" class="nav-item {{ 'active' if request.endpoint == 'company_inbox' else '' }}">
+                    <i class="fas fa-envelope"></i>
+                    <span>الرسائل</span>
+                </a>
+                <a href="{{ url_for('company_reports') }}" class="nav-item {{ 'active' if request.endpoint == 'company_reports' else '' }}">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>التقارير</span>
+                </a>
+                <a href="{{ url_for('company_profile') }}" class="nav-item {{ 'active' if request.endpoint == 'company_profile' else '' }}">
+                    <i class="fas fa-cog"></i>
+                    <span>الإعدادات</span>
+                </a>
+                
+                <div class="nav-divider"></div>
+
+                <div class="nav-user-panel">
+                    <div class="nav-user-avatar">
+                        {% if session.get('profile_image') %}
+                        <img src="{{ url_for('static', filename='uploads/' + session.get('profile_image')) }}" alt="User">
+                        {% else %}
+                        {{ session.get('company_name', session.get('user_name', 'U'))[0] }}
+                        {% endif %}
+                    </div>
+                    <div class="nav-user-actions">
+                        <a href="{{ url_for('company_profile') }}" class="nav-user-link">
+                            <i class="fas fa-building"></i>
+                            تعديل البروفايل
+                        </a>
+                        <a href="{{ url_for('web_settings') }}" class="nav-user-link">
+                            <i class="fas fa-key"></i>
+                            تغيير كلمة المرور
+                        </a>
+                    </div>
+                </div>
+                
+                <a href="{{ url_for('logout') }}" class="nav-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>تسجيل الخروج</span>
+                </a>
+            </nav>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' }}"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% endblock %}
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

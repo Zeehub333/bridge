@@ -1,0 +1,168 @@
+{% extends "unified_base.html" %}
+
+{% block title %}إدارة المقررات{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">إدارة المقررات الدراسية</h1>
+        <p class="page-subtitle">عرض وإدارة المقررات ومخرجات التعلم</p>
+    </div>
+    <button class="btn btn-primary" onclick="document.getElementById('addModal').style.display='flex'">
+        <i class="fas fa-plus"></i>
+        إضافة مقرر
+    </button>
+</div>
+
+<div class="card">
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>الرمز</th>
+                    <th>اسم المقرر</th>
+                    <th>المستوى</th>
+                    <th>الكلية</th>
+                    <th>المهارات</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                <tr>
+                    <td><strong>{{ course.code }}</strong></td>
+                    <td>{{ course.title }}</td>
+                    <td><span class="badge badge-info">المستوى {{ course.level }}</span></td>
+                    <td>{{ course.college_name or '-' }}</td>
+                    <td>{{ course.skills_covered[:50] if course.skills_covered else '-' }}...</td>
+                    <td>
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-outline" onclick="editCourse({{ course.id }}, '{{ course.code }}', '{{ course.title }}', {{ course.level }}, '{{ course.description or '' }}', '{{ course.skills_covered or '' }}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <form action="{{ url_for('delete_course', course_id=course.id) }}" method="POST" style="display:inline">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('هل أنت متأكد من حذف هذا المقرر؟')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 40px;">
+                        <i class="fas fa-book" style="font-size: 48px; color: var(--text-muted);"></i>
+                        <p style="margin-top: 16px;">لا توجد مقررات مسجلة</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div id="addModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; z-index: 1000;">
+    <div class="card" style="max-width: 600px; width: 90%;">
+        <div class="card-header">
+            <h2 class="card-title">إضافة مقرر جديد</h2>
+            <button onclick="document.getElementById('addModal').style.display='none'" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary);">&times;</button>
+        </div>
+        <form action="{{ url_for('add_course') }}" method="POST">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label">رمز المقرر *</label>
+                    <input type="text" name="code" class="form-input" required placeholder="CS101">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">المستوى *</label>
+                    <select name="level" class="form-input" required>
+                        {% for i in range(1, 9) %}
+                        <option value="{{ i }}">المستوى {{ i }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">اسم المقرر *</label>
+                <input type="text" name="title" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">الكلية</label>
+                <select name="college_id" class="form-input">
+                    <option value="">-- اختر الكلية --</option>
+                    {% for col in colleges %}
+                    <option value="{{ col.user_id }}">{{ col.college_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">الوصف</label>
+                <textarea name="description" class="form-input" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">المهارات (مفصولة بفواصل)</label>
+                <input type="text" name="skills_covered" class="form-input" placeholder="Python, SQL, APIs">
+            </div>
+            <div class="btn-group" style="justify-content: flex-end; margin-top: 20px;">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('addModal').style.display='none'">إلغاء</button>
+                <button type="submit" class="btn btn-primary">حفظ</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; z-index: 1000;">
+    <div class="card" style="max-width: 600px; width: 90%;">
+        <div class="card-header">
+            <h2 class="card-title">تعديل المقرر</h2>
+            <button onclick="document.getElementById('editModal').style.display='none'" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary);">&times;</button>
+        </div>
+        <form id="editForm" method="POST">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label">رمز المقرر</label>
+                    <input type="text" name="code" id="edit_code" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">المستوى</label>
+                    <select name="level" id="edit_level" class="form-input" required>
+                        {% for i in range(1, 9) %}
+                        <option value="{{ i }}">المستوى {{ i }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">اسم المقرر</label>
+                <input type="text" name="title" id="edit_title" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">الوصف</label>
+                <textarea name="description" id="edit_description" class="form-input" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">المهارات</label>
+                <input type="text" name="skills_covered" id="edit_skills" class="form-input">
+            </div>
+            <div class="btn-group" style="justify-content: flex-end; margin-top: 20px;">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('editModal').style.display='none'">إلغاء</button>
+                <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function editCourse(id, code, title, level, desc, skills) {
+    document.getElementById('editForm').action = '/admin/courses/edit/' + id;
+    document.getElementById('edit_code').value = code;
+    document.getElementById('edit_title').value = title;
+    document.getElementById('edit_level').value = level;
+    document.getElementById('edit_description').value = desc;
+    document.getElementById('edit_skills').value = skills;
+    document.getElementById('editModal').style.display = 'flex';
+}
+</script>
+{% endblock %}

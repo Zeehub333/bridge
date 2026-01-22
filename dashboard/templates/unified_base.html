@@ -1,0 +1,2405 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}جسر المستقبل{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <style>
+      /* Modern App Shell Layout */
+      .app-shell {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* Top Header */
+      button {
+        appearance: none;
+        -webkit-appearance: none;
+      }
+      
+      #addBtn, #editBtn, #deleteBtn {
+        display: none;
+      }
+
+      .top-header {
+        height: 48px;
+        background: #1a1f26;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        flex-shrink: 0;
+      }
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .header-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .toolbar-btn {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #8b949e;
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .toolbar-btn:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: white;
+      }
+
+      .toolbar-btn.active {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: white;
+      }
+
+      .toolbar-divider {
+        width: 1px;
+        height: 24px;
+        background: rgba(255, 255, 255, 0.1);
+        margin: 0 8px;
+      }
+
+      /* Breadcrumb */
+      .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #8b949e;
+        font-size: 13px;
+      }
+
+      .breadcrumb a {
+        color: #8b949e;
+        text-decoration: none;
+      }
+
+      .breadcrumb a:hover {
+        color: var(--primary-light);
+      }
+
+      .breadcrumb-sep {
+        font-size: 10px;
+      }
+
+      /* Main Layout */
+      .main-layout {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+      }
+
+      /* Icon Sidebar (Right) */
+      .icon-sidebar {
+        width: 48px;
+        background: #0f1419;
+        border-right: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 12px 0;
+        flex-shrink: 0;
+        transition: width 0.3s ease;
+        overflow: hidden;
+      }
+
+      .icon-sidebar.expanded {
+        width: 180px;
+        align-items: stretch;
+        padding: 12px 8px;
+      }
+
+      .icon-sidebar .nav-label {
+        display: none;
+        color: #e9edef;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      .icon-sidebar.expanded .nav-label {
+        display: inline;
+      }
+
+      .icon-sidebar.expanded .icon-nav-item,
+      .icon-sidebar.expanded .taskbar-item {
+        width: 100%;
+        justify-content: flex-start;
+        padding: 0 12px;
+        gap: 10px;
+      }
+
+      .icon-nav-item {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        color: #6e7681;
+        margin-bottom: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+        text-decoration: none;
+        background: transparent;
+        border: none;
+      }
+
+      .icon-nav-item:hover {
+        background: transparent !important;
+        color: var(--primary-light);
+      }
+
+      .icon-nav-item.active {
+        background: transparent !important;
+        color: var(--primary-light);
+      }
+
+      .icon-nav-item.active::before {
+        content: "";
+        position: absolute;
+        right: -8px;
+        width: 3px;
+        height: 20px;
+        background: var(--primary-light);
+        border-radius: 3px 0 0 3px;
+      }
+
+      .icon-nav-spacer {
+        flex: 1;
+      }
+
+      /* Taskbar for pinned/running apps */
+      .taskbar-section {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 8px;
+        margin-top: 8px;
+      }
+
+      .taskbar-item {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        color: #8b949e;
+        margin-bottom: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+        background: transparent;
+        border: none;
+      }
+
+      .taskbar-item:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: white;
+      }
+
+      .taskbar-item.running::after {
+        content: "";
+        position: absolute;
+        bottom: 2px;
+        width: 4px;
+        height: 4px;
+        background: var(--primary);
+        border-radius: 50%;
+      }
+
+      .taskbar-item.pinned::before {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 6px;
+        height: 6px;
+        background: #f59e0b;
+        border-radius: 50%;
+      }
+
+      /* User Profile Section */
+      .user-profile-section {
+        padding: 8px 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        margin-top: 8px;
+      }
+
+      .user-avatar-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        overflow: hidden;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 8px;
+      }
+
+      .user-avatar-btn:hover {
+        border-color: var(--primary);
+      }
+
+      .user-avatar-btn img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .user-avatar-placeholder {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          135deg,
+          var(--primary),
+          var(--primary-light)
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 14px;
+      }
+
+      /* User dropdown menu */
+      .user-menu {
+        position: absolute;
+        left: 100%;
+        bottom: 0;
+        background: #1a1f26;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        padding: 8px 0;
+        min-width: 180px;
+        display: none;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        z-index: 1000;
+      }
+
+      .user-menu.show {
+        display: block;
+      }
+
+      .user-menu-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 16px;
+        color: #e9edef;
+        text-decoration: none;
+        font-size: 13px;
+        transition: background 0.2s;
+      }
+
+      .user-menu-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .user-menu-item i {
+        width: 16px;
+        color: #8b949e;
+      }
+
+      .user-menu-divider {
+        height: 1px;
+        background: rgba(255, 255, 255, 0.1);
+        margin: 8px 0;
+      }
+
+      /* Apps Panel */
+      .apps-panel {
+        width: 0;
+        background: #1a1f26;
+        border-right: 1px solid rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+        transition: width 0.3s ease;
+        flex-shrink: 0;
+      }
+
+      .apps-panel.open {
+        width: 280px;
+      }
+
+      .apps-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .apps-panel-search {
+        margin: 12px;
+      }
+
+      .apps-panel-search input {
+        width: 100%;
+        padding: 8px 12px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 6px;
+        color: white;
+        font-size: 13px;
+      }
+
+      .apps-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        padding: 12px;
+      }
+
+      .app-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 12px 8px;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s;
+      }
+
+      .app-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .app-icon {
+        width: 44px;
+        height: 44px;
+        background: transparent;
+        border: 2px solid var(--primary);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary-light);
+        font-size: 18px;
+        transition: all 0.2s;
+      }
+
+      .app-item:hover .app-icon {
+        background: rgba(1, 103, 43, 0.15);
+        color: white;
+      }
+
+      .app-name {
+        font-size: 11px;
+        color: #8b949e;
+        text-align: center;
+      }
+
+      /* User Panel Styles */
+      .user-avatar-small {
+        width: 32px;
+        height: 32px;
+        background: var(--primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 14px;
+      }
+
+      .user-panel-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        color: #e9edef;
+        text-decoration: none;
+        border-radius: 8px;
+        transition: all 0.2s;
+        cursor: pointer;
+        background: transparent;
+        border: none;
+        width: 100%;
+        font-size: 14px;
+        text-align: right;
+      }
+
+      .user-panel-item:hover {
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .user-panel-item i {
+        width: 20px;
+        text-align: center;
+        color: #8b949e;
+      }
+
+      .user-panel-item.logout-item {
+        color: #f85149;
+      }
+
+      .user-panel-item.logout-item i {
+        color: #f85149;
+      }
+
+      .user-panel-item.logout-item:hover {
+        background: rgba(248, 81, 73, 0.15);
+      }
+
+      /* Navigation Panel (Left side - Section List) */
+      .nav-panel {
+        width: 240px;
+        background: #15191e;
+        border-left: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+      }
+
+      .nav-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .nav-panel-content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px;
+      }
+
+      .section-item {
+        padding: 10px 12px;
+        border-radius: 6px;
+        color: #8b949e;
+        cursor: pointer;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+      }
+
+      .section-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .section-item.active {
+        background: var(--primary);
+        color: white;
+      }
+
+      /* Content Area */
+      .content-area {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: #0d1117;
+      }
+
+      /* Section Tabs */
+      .section-tabs {
+        display: flex;
+        gap: 0;
+        background: #1a1f26;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 0 16px;
+      }
+
+      .section-tab {
+        padding: 10px 16px;
+        color: #8b949e;
+        font-size: 13px;
+        cursor: pointer;
+        border: none;
+        background: transparent;
+        position: relative;
+      }
+
+      .section-tab.active {
+        color: white;
+      }
+
+      .section-tab.active::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--primary);
+      }
+
+      /* Main Content */
+      .page-content {
+        flex: 1;
+        padding: 24px;
+        overflow-y: auto;
+      }
+
+      /* Panel Layout within content */
+      .panels-layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 16px;
+        height: calc(100vh - 180px);
+      }
+
+      .panel {
+        background: #1a1f26;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        background: rgba(255, 255, 255, 0.02);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .panel-header-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .panel-content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px;
+      }
+    </style>
+    {% block extra_css %}{% endblock %}
+  </head>
+  <body
+    data-taskbar-id="{{ request.endpoint or '' }}"
+    data-taskbar-name="{{ self.title() }}"
+    data-taskbar-icon="{% block taskbar_icon %}window-maximize{% endblock %}"
+    data-taskbar-color="{% block taskbar_color %}#01672b{% endblock %}"
+  >
+    <div class="app-shell">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <div class="header-toolbar">
+            <button
+              class="toolbar-btn"
+              id="menuToggle"
+              title="القائمة"
+              onclick="toggleSidebar()"
+            >
+              <i class="fas fa-bars"></i>
+            </button>
+            <span class="toolbar-divider"></span>
+            <button
+              class="toolbar-btn"
+              id="sortBtn"
+              title="ترتيب"
+              onclick="toggleSort()"
+            >
+              <i class="fas fa-sort-amount-down"></i>
+            </button>
+            <button
+              class="toolbar-btn"
+              id="listViewBtn"
+              title="عرض قائمة"
+              onclick="setView('list')"
+            >
+              <i class="fas fa-list"></i>
+            </button>
+            <button
+              class="toolbar-btn"
+              id="gridViewBtn"
+              title="عرض شبكة"
+              onclick="setView('grid')"
+            >
+              <i class="fas fa-th"></i>
+            </button>
+            <span class="toolbar-divider"></span>
+            <button
+              class="toolbar-btn"
+              id="deleteBtn"
+              title="حذف"
+              onclick="triggerDelete()"
+            >
+              <i class="fas fa-trash"></i>
+            </button>
+            {% block add_button %}
+            <button
+              class="toolbar-btn"
+              id="addBtn"
+              title="إضافة"
+              onclick="triggerAdd()"
+            >
+              <i class="fas fa-plus"></i>
+            </button>
+            {% endblock %}
+            <button
+              class="toolbar-btn"
+              id="editBtn"
+              title="تحرير"
+              onclick="triggerEdit()"
+            >
+              <i class="fas fa-pencil-alt"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="breadcrumb">
+          <a href="{{ url_for('index') }}">الرئيسية</a>
+          <span class="breadcrumb-sep"
+            ><i class="fas fa-chevron-left"></i
+          ></span>
+          {% block breadcrumb %}
+          <span>{{ self.title() }}</span>
+          {% endblock %}
+          <button
+            class="toolbar-btn"
+            style="margin-right: 12px"
+            onclick="history.back()"
+          >
+            <i class="fas fa-arrow-left"></i>
+          </button>
+          <button
+            class="toolbar-btn"
+            id="appsToggle2"
+            onclick="toggleAppsPanel()"
+          >
+            <i class="fas fa-th"></i>
+          </button>
+          
+          <div style="position: relative; display: inline-block;">
+            <button
+              class="toolbar-btn"
+              id="sharedMenuToggle"
+              title="المزيد"
+              onclick="toggleSharedMenu()"
+            >
+              <i class="fas fa-ellipsis-v"></i>
+            </button>
+            <div id="sharedMenuDropdown" class="dropdown-content" style="display: none; position: absolute; left: 0; top: 100%; background-color: #1a1f26; min-width: 160px; box-shadow: 0 8px 16px 0 rgba(0,0,0,0.2); z-index: 1000; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); margin-top: 8px;">
+              <a href="{{ url_for('web_privacy') }}" class="dropdown-item" style="color: #e9edef; padding: 12px 16px; text-decoration: none; display: block; font-size: 14px; transition: background 0.2s;"><i class="fas fa-shield-alt" style="width: 20px;"></i> الخصوصية</a>
+              <a href="{{ url_for('web_help') }}" class="dropdown-item" style="color: #e9edef; padding: 12px 16px; text-decoration: none; display: block; font-size: 14px; transition: background 0.2s;"><i class="fas fa-life-ring" style="width: 20px;"></i> الدعم والمساعدة</a>
+              <a href="{{ url_for('web_about') }}" class="dropdown-item" style="color: #e9edef; padding: 12px 16px; text-decoration: none; display: block; font-size: 14px; transition: background 0.2s;"><i class="fas fa-info-circle" style="width: 20px;"></i> حول التطبيق</a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Layout -->
+      <div class="main-layout">
+        <!-- Icon Sidebar -->
+        <aside class="icon-sidebar">
+          {% if session.get('user_role') == 'student' %}
+          <a
+            href="{{ url_for('my_dashboard') }}"
+            class="icon-nav-item {% if 'dashboard' in request.endpoint %}active{% endif %}"
+            title="الرئيسية"
+          >
+            <i class="fas fa-home"></i>
+            <span class="nav-label">الرئيسية</span>
+          </a>
+          {% elif session.get('user_role') == 'company' %}
+          <a
+            href="{{ url_for('company_home') }}"
+            class="icon-nav-item {% if request.endpoint == 'company_home' %}active{% endif %}"
+            title="الرئيسية"
+          >
+            <i class="fas fa-home"></i>
+            <span class="nav-label">الرئيسية</span>
+          </a>
+          {% elif session.get('user_role') == 'college' %}
+          <a
+            href="{{ url_for('college_dashboard') }}"
+            class="icon-nav-item {% if request.endpoint == 'college_dashboard' %}active{% endif %}"
+            title="الرئيسية"
+          >
+            <i class="fas fa-home"></i>
+            <span class="nav-label">الرئيسية</span>
+          </a>
+          {% elif session.get('user_role') == 'admin' %}
+          <a
+            href="{{ url_for('admin_dashboard') }}"
+            class="icon-nav-item {% if request.endpoint == 'admin_dashboard' %}active{% endif %}"
+            title="{{ t('common.home') }}"
+          >
+            <i class="fas fa-home"></i>
+            <span class="nav-label">{{ t('common.home') }}</span>
+          </a>
+          {% else %}
+          <a
+            href="{{ url_for('index') }}"
+            class="icon-nav-item"
+            title="{{ t('common.home') }}"
+          >
+            <i class="fas fa-home"></i>
+            <span class="nav-label">{{ t('common.home') }}</span>
+          </a>
+          {% endif %}
+
+          <button class="icon-nav-item" id="appsToggle" title="{{ t('common.apps', 'التطبيقات') }}">
+            <i class="fas fa-th"></i>
+            <span class="nav-label">{{ t('common.apps', 'التطبيقات') }}</span>
+          </button>
+
+          <button
+            class="icon-nav-item"
+            id="searchToggle"
+            title="{{ t('common.search') }}"
+            onclick="toggleSearchPanel()"
+          >
+            <i class="fas fa-search"></i>
+            <span class="nav-label">{{ t('common.search') }}</span>
+          </button>
+
+          <button
+            class="icon-nav-item"
+            id="messagesToggle"
+            title="الرسائل"
+            onclick="toggleMessagesPanel()"
+          >
+            <i class="fas fa-envelope"></i>
+            <span class="nav-label">الرسائل</span>
+          </button>
+
+          <!-- Pinned Apps Section -->
+          <div id="pinnedAppsSection" style="display: flex; flex-direction: column; align-items: center; width: 100%;"></div>
+
+          {% if session.get('user_role') == 'company' %}
+          <a
+            href="{{ url_for('company_favorites') }}"
+            class="icon-nav-item {% if request.endpoint == 'company_favorites' %}active{% endif %}"
+            title="المفضلة"
+          >
+            <i class="fas fa-star"></i>
+            <span class="nav-label">المفضلة</span>
+          </a>
+          {% elif session.get('user_role') == 'college' %}
+          <a
+            href="{{ url_for('college_notifications') }}"
+            class="icon-nav-item {% if request.endpoint == 'college_notifications' %}active{% endif %}"
+            title="الإشعارات"
+          >
+            <i class="fas fa-bell"></i>
+            <span class="nav-label">الإشعارات</span>
+          </a>
+          {% elif session.get('user_role') == 'student' %}
+          <a
+            href="{{ url_for('student_cv') }}"
+            class="icon-nav-item {% if request.endpoint == 'student_cv' %}active{% endif %}"
+            title="سيرتي"
+          >
+            <i class="fas fa-file-alt"></i>
+            <span class="nav-label">سيرتي</span>
+          </a>
+          {% endif %}
+
+          <!-- Taskbar Section for Running Apps -->
+          <div class="taskbar-section" id="taskbarSection">
+            <!-- Running apps will be added here dynamically -->
+          </div>
+
+          <div class="icon-nav-spacer"></div>
+
+          <!-- User Profile Section -->
+          <div class="user-profile-section" style="position: relative">
+            <!-- User Avatar Button - Opens User Panel -->
+            <button 
+              class="icon-nav-item user-panel-trigger"
+              onclick="toggleUserPanel()"
+              title="{{ t('common.profile', 'الملف الشخصي') }}"
+              style="padding: 0; display: flex; align-items: center; justify-content: center;"
+            >
+              {% if session.get('profile_image') %}
+              <img
+                src="{{ url_for('static', filename='uploads/' + session.get('profile_image')) }}"
+                alt="{{ t('common.profile', 'الملف الشخصي') }}"
+                style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+              />
+              <div class="user-avatar-small" style="display: none;">
+                {{ session.get('full_name', 'م')[0] if session.get('full_name') else 'م' }}
+              </div>
+              {% else %}
+              <div class="user-avatar-small">
+                {{ session.get('full_name', 'م')[0] if session.get('full_name') else 'م' }}
+              </div>
+              {% endif %}
+            </button>
+          </div>
+        </aside>
+
+        <!-- User Profile Panel (Slides like apps/search) -->
+        <aside class="apps-panel user-panel" id="userPanel">
+          <div class="apps-panel-header">
+            <button class="toolbar-btn" onclick="toggleUserPanel()">
+              <i class="fas fa-times"></i>
+            </button>
+            <span style="color: #e9edef; font-size: 14px; font-weight: 500;">{{ t('common.profile') }}</span>
+          </div>
+
+          <!-- Profile Header -->
+          <div style="padding: 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1);">
+            {% if session.get('profile_image') %}
+            <img
+              src="{{ url_for('static', filename='uploads/' + session.get('profile_image')) }}"
+              alt=""
+              style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); margin-bottom: 12px;"
+            />
+            {% else %}
+            <div style="width: 80px; height: 80px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 32px; color: white; font-weight: bold;">
+              {{ session.get('full_name', 'م')[0] if session.get('full_name') else 'م' }}
+            </div>
+            {% endif %}
+            <div style="color: #e9edef; font-size: 16px; font-weight: 600;">{{ session.get('full_name', t('common.profile')) }}</div>
+            <div style="color: #8b949e; font-size: 13px;">{{ session.get('email', '') }}</div>
+            {% if session.get('user_role') %}
+            <span class="badge badge-{{ 'success' if session.get('user_role') == 'student' else 'primary' if session.get('user_role') == 'company' else 'info' }}" style="margin-top: 8px;">
+              {{ 'طالب' if session.get('user_role') == 'student' else 'شركة' if session.get('user_role') == 'company' else 'كلية' if session.get('user_role') == 'college' else 'مدير' }}
+            </span>
+            {% endif %}
+          </div>
+
+          <!-- Profile Actions -->
+          <div style="padding: 12px;">
+            <!-- Edit Profile -->
+            {% if session.get('user_role') == 'student' %}
+            <a href="{{ url_for('student_profile') }}" class="user-panel-item">
+              <i class="fas fa-user-edit"></i>
+              <span>{{ t('common.edit_profile') }}</span>
+            </a>
+            {% elif session.get('user_role') == 'company' %}
+            <a href="{{ url_for('company_profile') }}" class="user-panel-item">
+              <i class="fas fa-building"></i>
+              <span>{{ t('common.edit_profile') }}</span>
+            </a>
+            {% endif %}
+
+            <!-- Student Summary (for students only) -->
+            {% if session.get('user_role') == 'student' %}
+            <a href="{{ url_for('student_profile') }}" class="user-panel-item">
+              <i class="fas fa-id-card"></i>
+              <span>{{ t('student.my_cv', 'سيرتي الذاتية') }}</span>
+            </a>
+            {% endif %}
+
+            <!-- Settings -->
+            <a href="{{ url_for('web_settings') if session.get('user_role') not in ['student', 'company'] else '#' }}" class="user-panel-item" onclick="toggleUserPanel()">
+              <i class="fas fa-cog"></i>
+              <span>{{ t('common.settings') }}</span>
+            </a>
+
+            <!-- Change Password -->
+            <button class="user-panel-item" onclick="showChangePasswordModal(); toggleUserPanel();">
+              <i class="fas fa-key"></i>
+              <span>{{ t('common.change_password') }}</span>
+            </button>
+
+            <div style="height: 1px; background: rgba(255,255,255,0.1); margin: 12px 0;"></div>
+
+            <!-- Language Toggle -->
+            <a href="{{ url_for('set_language', lang='en' if get_locale() == 'ar' else 'ar') }}" class="user-panel-item">
+              <i class="fas fa-globe"></i>
+              <span>{{ 'English' if get_locale() == 'ar' else 'العربية' }}</span>
+              <span style="margin-right: auto; background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 4px; font-size: 11px;">{{ 'AR' if get_locale() == 'ar' else 'EN' }}</span>
+            </a>
+
+            <div style="height: 1px; background: rgba(255,255,255,0.1); margin: 12px 0;"></div>
+
+            <!-- Logout -->
+            <a href="{{ url_for('logout') }}" class="user-panel-item logout-item">
+              <i class="fas fa-sign-out-alt"></i>
+              <span>{{ t('common.logout') }}</span>
+            </a>
+          </div>
+        </aside>
+
+        <!-- Apps Panel (Hidden by default) -->
+        <aside class="apps-panel" id="appsPanel">
+          <div class="apps-panel-header">
+            <button class="toolbar-btn" onclick="toggleAppsPanel()">
+              <i class="fas fa-times"></i>
+            </button>
+            <button class="toolbar-btn"><i class="fas fa-search"></i></button>
+          </div>
+          <div class="apps-grid">
+            {% block apps_grid %} {% if session.get('user_role') == 'student' %}
+            <a href="{{ url_for('my_dashboard') }}" class="app-item">
+              <div class="app-icon"><i class="fas fa-home"></i></div>
+              <span class="app-name">الرئيسية</span>
+            </a>
+            <a href="{{ url_for('student_profile') }}" class="app-item">
+              <div
+                class="app-icon"
+                style="background: linear-gradient(135deg, #3b82f6, #60a5fa)"
+              >
+                <i class="fas fa-user"></i>
+              </div>
+              <span class="app-name">ملفي</span>
+            </a>
+            <a href="{{ url_for('student_skills') }}" class="app-item">
+              <div
+                class="app-icon"
+                style="background: linear-gradient(135deg, #22c55e, #4ade80)"
+              >
+                <i class="fas fa-star"></i>
+              </div>
+              <span class="app-name">مهاراتي</span>
+            </a>
+            <a href="{{ url_for('student_experience') }}" class="app-item">
+              <div
+                class="app-icon"
+                style="background: linear-gradient(135deg, #a855f7, #c084fc)"
+              >
+                <i class="fas fa-briefcase"></i>
+              </div>
+              <span class="app-name">خبراتي</span>
+            </a>
+            <a href="{{ url_for('student_projects') }}" class="app-item">
+              <div
+                class="app-icon"
+                style="background: linear-gradient(135deg, #ec4899, #f472b6)"
+              >
+                <i class="fas fa-folder"></i>
+              </div>
+              <span class="app-name">مشاريعي</span>
+            </a>
+            <a href="{{ url_for('student_cv') }}" class="app-item">
+              <div
+                class="app-icon"
+                style="background: linear-gradient(135deg, #f59e0b, #fbbf24)"
+              >
+                <i class="fas fa-file-alt"></i>
+              </div>
+              <span class="app-name">سيرتي</span>
+            </a>
+            {% elif session.get('user_role') == 'company' %}
+            <a href="{{ url_for('company_home') }}" class="app-item">
+              <div class="app-icon"><i class="fas fa-home"></i></div>
+              <span class="app-name">الرئيسية</span>
+            </a>
+            <a href="{{ url_for('company_jobs') }}" class="app-item">
+              <div
+                class="app-icon"
+                style="background: linear-gradient(135deg, #3b82f6, #60a5fa)"
+              >
+                <i class="fas fa-briefcase"></i>
+              </div>
+              <span class="app-name">الفرص</span>
+            </a>
+            <a href="{{ url_for('company_students') }}" class="app-item">
+              <div
+                class="app-icon"
+                style="background: linear-gradient(135deg, #22c55e, #4ade80)"
+              >
+                <i class="fas fa-users"></i>
+              </div>
+              <span class="app-name">الطلاب</span>
+            </a>
+            <a href="{{ url_for('company_applications') }}" class="app-item">
+              <div
+                class="app-icon"
+                style="background: linear-gradient(135deg, #a855f7, #c084fc)"
+              >
+                <i class="fas fa-file-alt"></i>
+              </div>
+              <span class="app-name">الطلبات</span>
+            </a>
+            <a href="{{ url_for('company_inbox') }}" class="app-item">
+              <div
+                class="app-icon"
+                style="background: linear-gradient(135deg, #ec4899, #f472b6)"
+              >
+                <i class="fas fa-envelope"></i>
+              </div>
+              <span class="app-name">الرسائل</span>
+            </a>
+            <a href="{{ url_for('company_reports') }}" class="app-item">
+              <div
+                class="app-icon"
+                style="background: linear-gradient(135deg, #f59e0b, #fbbf24)"
+              >
+                <i class="fas fa-chart-bar"></i>
+              </div>
+              <span class="app-name">التقارير</span>
+            </a>
+            {% elif session.get('user_role') == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}" class="app-item">
+              <div class="app-icon"><i class="fas fa-home"></i></div>
+              <span class="app-name">الرئيسية</span>
+            </a>
+            <a href="{{ url_for('admin_students') }}" class="app-item">
+              <div
+                class="app-icon"
+                style="background: linear-gradient(135deg, #22c55e, #4ade80)"
+              >
+                <i class="fas fa-user-graduate"></i>
+              </div>
+              <span class="app-name">الطلاب</span>
+            </a>
+            <a href="{{ url_for('admin_colleges') }}" class="app-item">
+              <div
+                class="app-icon"
+                style="background: linear-gradient(135deg, #3b82f6, #60a5fa)"
+              >
+                <i class="fas fa-university"></i>
+              </div>
+              <span class="app-name">الكليات</span>
+            </a>
+            <a href="{{ url_for('admin_companies') }}" class="app-item">
+              <div
+                class="app-icon"
+                style="background: linear-gradient(135deg, #a855f7, #c084fc)"
+              >
+                <i class="fas fa-building"></i>
+              </div>
+              <span class="app-name">الشركات</span>
+            </a>
+            <a href="{{ url_for('admin_jobs') }}" class="app-item">
+              <div
+                class="app-icon"
+                style="background: linear-gradient(135deg, #ec4899, #f472b6)"
+              >
+                <i class="fas fa-briefcase"></i>
+              </div>
+              <span class="app-name">الفرص</span>
+            </a>
+            <a href="{{ url_for('admin_reports') }}" class="app-item">
+              <div
+                class="app-icon"
+                style="background: linear-gradient(135deg, #f59e0b, #fbbf24)"
+              >
+                <i class="fas fa-chart-bar"></i>
+              </div>
+              <span class="app-name">التقارير</span>
+            </a>
+            {% elif session.get('user_role') == 'college' %}
+            <a href="{{ url_for('college_dashboard') }}" class="app-item">
+              <div class="app-icon"><i class="fas fa-home"></i></div>
+              <span class="app-name">الرئيسية</span>
+            </a>
+            <a href="{{ url_for('college_students') }}" class="app-item">
+              <div
+                class="app-icon"
+                style="background: linear-gradient(135deg, #22c55e, #4ade80)"
+              >
+                <i class="fas fa-users"></i>
+              </div>
+              <span class="app-name">الطلاب</span>
+            </a>
+            <a href="{{ url_for('college_courses') }}" class="app-item">
+              <div
+                class="app-icon"
+                style="background: linear-gradient(135deg, #3b82f6, #60a5fa)"
+              >
+                <i class="fas fa-book"></i>
+              </div>
+              <span class="app-name">المقررات</span>
+            </a>
+            <a href="{{ url_for('college_feedback') }}" class="app-item">
+              <div
+                class="app-icon"
+                style="background: linear-gradient(135deg, #a855f7, #c084fc)"
+              >
+                <i class="fas fa-comments"></i>
+              </div>
+              <span class="app-name">التغذية</span>
+            </a>
+            <a href="{{ url_for('college_job_market') }}" class="app-item">
+              <div
+                class="app-icon"
+                style="background: linear-gradient(135deg, #ec4899, #f472b6)"
+              >
+                <i class="fas fa-briefcase"></i>
+              </div>
+              <span class="app-name">سوق العمل</span>
+            </a>
+            <a href="{{ url_for('college_reports') }}" class="app-item">
+              <div
+                class="app-icon"
+                style="background: linear-gradient(135deg, #f59e0b, #fbbf24)"
+              >
+                <i class="fas fa-chart-bar"></i>
+              </div>
+              <span class="app-name">التقارير</span>
+            </a>
+            {% endif %} {% endblock %}
+          </div>
+        </aside>
+
+        <!-- Search Panel -->
+        <aside class="apps-panel" id="searchPanel">
+          <div class="apps-panel-header">
+            <button class="toolbar-btn" onclick="toggleSearchPanel()">
+              <i class="fas fa-times"></i>
+            </button>
+            <span style="color: #8b949e; font-size: 14px">البحث</span>
+          </div>
+          <div style="padding: 12px">
+            <input
+              type="text"
+              id="globalSearchInput"
+              placeholder="ابحث في كل شيء..."
+              style="
+                width: 100%;
+                padding: 10px 14px;
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                border-radius: 8px;
+                color: var(--primary-light);
+                font-size: 14px;
+                margin-bottom: 12px;
+              "
+            />
+
+            <div style="color: #6e7681; font-size: 12px; margin-bottom: 12px">
+              بحث سريع
+            </div>
+
+            {% if session.get('user_role') == 'student' %}
+            <a
+              href="{{ url_for('student_skills') }}"
+              class="app-item"
+              style="
+                display: flex;
+                flex-direction: row;
+                padding: 10px;
+                gap: 12px;
+              "
+            >
+              <div
+                class="app-icon"
+                style="width: 36px; height: 36px; font-size: 14px"
+              >
+                <i class="fas fa-star"></i>
+              </div>
+              <span style="color: #fff; font-size: 13px">مهاراتي</span>
+            </a>
+            <a
+              href="{{ url_for('student_experience') }}"
+              class="app-item"
+              style="
+                display: flex;
+                flex-direction: row;
+                padding: 10px;
+                gap: 12px;
+              "
+            >
+              <div
+                class="app-icon"
+                style="
+                  width: 36px;
+                  height: 36px;
+                  font-size: 14px;
+                  background: linear-gradient(135deg, #a855f7, #c084fc);
+                "
+              >
+                <i class="fas fa-briefcase"></i>
+              </div>
+              <span style="color: #fff; font-size: 13px">خبراتي</span>
+            </a>
+            {% elif session.get('user_role') == 'company' %}
+            <a
+              href="{{ url_for('company_students') }}"
+              class="app-item"
+              style="
+                display: flex;
+                flex-direction: row;
+                padding: 10px;
+                gap: 12px;
+              "
+            >
+              <div
+                class="app-icon"
+                style="width: 36px; height: 36px; font-size: 14px"
+              >
+                <i class="fas fa-users"></i>
+              </div>
+              <span style="color: #fff; font-size: 13px">بحث الطلاب</span>
+            </a>
+            <a
+              href="{{ url_for('company_jobs') }}"
+              class="app-item"
+              style="
+                display: flex;
+                flex-direction: row;
+                padding: 10px;
+                gap: 12px;
+              "
+            >
+              <div
+                class="app-icon"
+                style="
+                  width: 36px;
+                  height: 36px;
+                  font-size: 14px;
+                  background: linear-gradient(135deg, #3b82f6, #60a5fa);
+                "
+              >
+                <i class="fas fa-briefcase"></i>
+              </div>
+              <span style="color: #fff; font-size: 13px">الفرص</span>
+            </a>
+            {% elif session.get('user_role') == 'admin' %}
+            <a
+              href="{{ url_for('admin_students') }}"
+              class="app-item"
+              style="
+                display: flex;
+                flex-direction: row;
+                padding: 10px;
+                gap: 12px;
+              "
+            >
+              <div
+                class="app-icon"
+                style="width: 36px; height: 36px; font-size: 14px"
+              >
+                <i class="fas fa-user-graduate"></i>
+              </div>
+              <span style="color: #fff; font-size: 13px">الطلاب</span>
+            </a>
+            <a
+              href="{{ url_for('admin_companies') }}"
+              class="app-item"
+              style="
+                display: flex;
+                flex-direction: row;
+                padding: 10px;
+                gap: 12px;
+              "
+            >
+              <div
+                class="app-icon"
+                style="
+                  width: 36px;
+                  height: 36px;
+                  font-size: 14px;
+                  background: linear-gradient(135deg, #a855f7, #c084fc);
+                "
+              >
+                <i class="fas fa-building"></i>
+              </div>
+              <span style="color: #fff; font-size: 13px">الشركات</span>
+            </a>
+            {% endif %}
+          </div>
+        </aside>
+
+        <!-- Messages Panel --> <aside class='apps-panel' id='messagesPanel'>
+          <!-- Contacts View -->
+          <div
+            id="contactsView"
+            style="display: flex; flex-direction: column; height: 100%"
+          >
+            <!-- Header -->
+            <div
+              style="
+                background: #202c33;
+                padding: 10px 16px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+              "
+            >
+              <div style="display: flex; align-items: center; gap: 12px">
+                <button
+                  class="toolbar-btn"
+                  onclick="toggleMessagesPanel()"
+                  style="background: transparent; border: none"
+                >
+                  <i class="fas fa-arrow-right" style="color: #aebac1"></i>
+                </button>
+                <span style="color: #e9edef; font-size: 16px; font-weight: 500"
+                  >المحادثات</span
+                >
+              </div>
+              <button
+                class="toolbar-btn"
+                onclick="showUserSearch()"
+                style="background: transparent; border: none"
+                title="محادثة جديدة"
+              >
+                <i class="fas fa-plus" style="color: #aebac1"></i>
+              </button>
+            </div>
+
+            <!-- Search -->
+            <div style="padding: 8px 12px; background: #111b21">
+              <div
+                style="
+                  background: #202c33;
+                  border-radius: 8px;
+                  display: flex;
+                  align-items: center;
+                  gap: 12px;
+                  padding: 8px 12px;
+                "
+              >
+                <i
+                  class="fas fa-search"
+                  style="color: #8696a0; font-size: 14px"
+                ></i>
+                <input
+                  type="text"
+                  placeholder="البحث..."
+                  style="
+                    background: transparent;
+                    border: none;
+                    color: #e9edef;
+                    font-size: 14px;
+                    width: 100%;
+                    outline: none;
+                  "
+                />
+              </div>
+            </div>
+
+            <!-- Contacts List -->
+            <div id="contactsList" style="overflow-y: auto; flex: 1">
+              <div style="text-align: center; padding: 20px; color: #8b949e;">
+                <i class="fas fa-spinner fa-spin"></i> جاري التحميل...
+              </div>
+            </div>
+          </div>
+
+          <!-- Chat View (Hidden by default) -->
+          <div
+            id="chatView"
+            style="
+              display: none;
+              flex-direction: column;
+              height: 100%;
+              background: #0b141a;
+            "
+          >
+            <!-- Chat Header -->
+            <div
+              style="
+                background: #202c33;
+                padding: 10px 16px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+              "
+            >
+              <button
+                onclick="showContactsView()"
+                style="background: transparent; border: none; color: #aebac1"
+              >
+                <i class="fas fa-arrow-right"></i>
+              </button>
+              <div
+                id="chatUserAvatar"
+                style="
+                  width: 32px;
+                  height: 32px;
+                  border-radius: 50%;
+                  background: #6b7c85;
+                  overflow: hidden;
+                  display: flex; 
+                  align-items: center; 
+                  justify-content: center;
+                "
+              ></div>
+              <div style="flex: 1">
+                <div
+                  id="chatUserName"
+                  style="color: #e9edef; font-size: 15px; font-weight: 500"
+                ></div>
+                <div style="color: #8b949e; font-size: 11px">متصل</div>
+              </div>
+            </div>
+
+            <!-- Messages Area -->
+            <div
+              id="messagesArea"
+              style="
+                flex: 1;
+                overflow-y: auto;
+                padding: 16px;
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+              "
+            ></div>
+
+            <!-- Input Area -->
+            <div
+              style="
+                background: #202c33;
+                padding: 10px 16px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+              "
+            >
+              <input
+                type="text"
+                id="messageInput"
+                placeholder="اكتب رسالة..."
+                style="
+                  flex: 1;
+                  background: #2a3942;
+                  border: none;
+                  border-radius: 8px;
+                  padding: 10px 14px;
+                  color: #d1d7db;
+                  outline: none;
+                "
+                onkeypress="if(event.key === 'Enter') sendMessage()"
+              />
+              <button
+                onclick="sendMessage()"
+                style="
+                  background: #00a884;
+                  border: none;
+                  width: 40px;
+                  height: 40px;
+                  border-radius: 50%;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  color: white;
+                "
+              >
+                <i class="fas fa-paper-plane"></i>
+              </button>
+            </div>
+          </div></aside> 
+
+ <!-- Content Area -->
+        <div class="content-area">
+          <!-- Section Tabs -->
+
+
+          <!-- Page Content -->
+          <div class="page-content">
+            {% with messages = get_flashed_messages(with_categories=true) %} {%
+            if messages %} {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+              <i
+                class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' }}"
+              ></i>
+              {{ message }}
+            </div>
+            {% endfor %} {% endif %} {% endwith %} {% block content %}{%
+            endblock %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function toggleAppsPanel() {
+        const panel = document.getElementById("appsPanel");
+        panel.classList.toggle("open");
+      }
+
+      document
+        .getElementById("appsToggle")
+        .addEventListener("click", toggleAppsPanel);
+
+      // View toggle
+      let currentView = "list";
+      function setView(view) {
+        currentView = view;
+        document
+          .getElementById("listViewBtn")
+          .classList.toggle("active", view === "list");
+        document
+          .getElementById("gridViewBtn")
+          .classList.toggle("active", view === "grid");
+
+        // Toggle content view
+        const contentCards = document.querySelectorAll(
+          ".content-card, .stat-card, .student-card"
+        );
+        contentCards.forEach((card) => {
+          if (view === "grid") {
+            card.style.display = "inline-block";
+            card.style.width = "calc(50% - 10px)";
+            card.style.marginLeft = "10px";
+          } else {
+            card.style.display = "block";
+            card.style.width = "100%";
+            card.style.marginLeft = "0";
+          }
+        });
+      }
+
+      // Toggle Sidebar expand/collapse
+      function toggleSidebar() {
+        const sidebar = document.querySelector(".icon-sidebar");
+        const menuBtn = document.getElementById("menuToggle");
+        sidebar.classList.toggle("expanded");
+
+        // Change icon based on state
+        if (sidebar.classList.contains("expanded")) {
+          menuBtn.querySelector("i").className = "fas fa-times";
+        } else {
+          menuBtn.querySelector("i").className = "fas fa-bars";
+        }
+      }
+
+      // Sort toggle
+      let sortAsc = true;
+      function toggleSort() {
+        sortAsc = !sortAsc;
+        const btn = document.getElementById("sortBtn");
+        btn.querySelector("i").className = sortAsc
+          ? "fas fa-sort-amount-down"
+          : "fas fa-sort-amount-up";
+        // Trigger custom event for pages to handle
+        document.dispatchEvent(
+          new CustomEvent("sortToggle", { detail: { ascending: sortAsc } })
+        );
+      }
+
+      // Close all panels helper
+      function closeAllPanels() {
+        document.getElementById("appsPanel").classList.remove("open");
+        document.getElementById("searchPanel").classList.remove("open");
+        document.getElementById("userPanel")?.classList.remove("open");
+        const msgPanel = document.getElementById("messagesPanel");
+        msgPanel.classList.remove("open");
+        msgPanel.style.width = "0";
+      }
+
+      // User Panel toggle
+      function toggleUserPanel() {
+        const panel = document.getElementById("userPanel");
+        const isOpen = panel.classList.contains("open");
+        closeAllPanels();
+        if (!isOpen) {
+          panel.classList.add("open");
+        }
+      }
+
+      // Search Panel toggle
+      function toggleSearchPanel() {
+        const panel = document.getElementById("searchPanel");
+        const isOpen = panel.classList.contains("open");
+        closeAllPanels();
+        if (!isOpen) {
+          panel.classList.add("open");
+          document.getElementById("globalSearchInput")?.focus();
+        }
+      }
+
+      // Messages Panel toggle
+      function toggleMessagesPanel() {
+        const panel = document.getElementById("messagesPanel");
+        const isOpen = panel.style.width === "320px";
+        closeAllPanels();
+        if (!isOpen) {
+          panel.style.width = "320px";
+          panel.classList.add("open");
+          // Reset to contacts view
+          document.getElementById("contactsView").style.display = "flex";
+          document.getElementById("chatView").style.display = "none";
+        } else {
+          panel.style.width = "0";
+          panel.classList.remove("open");
+        }
+      }
+
+      // Update apps toggle to close other panels
+      function toggleAppsPanel() {
+        const panel = document.getElementById("appsPanel");
+        const isOpen = panel.classList.contains("open");
+        closeAllPanels();
+        if (!isOpen) {
+          panel.classList.add("open");
+        }
+      }
+
+      // Add trigger - can be overridden by each page
+      function triggerAdd() {
+        const addBtn = document.querySelector("[data-add-url]");
+        if (addBtn) {
+          window.location.href = addBtn.dataset.addUrl;
+        } else {
+          document.dispatchEvent(new CustomEvent("triggerAdd"));
+        }
+      }
+
+      // Edit trigger
+      function triggerEdit() {
+        document.dispatchEvent(new CustomEvent("triggerEdit"));
+      }
+
+      // Delete trigger
+      function triggerDelete() {
+        document.dispatchEvent(new CustomEvent("triggerDelete"));
+      }
+
+      // Panel Chat Functions
+      function openPanelChat(name, color) {
+        document.getElementById("contactsView").style.display = "none";
+        document.getElementById("chatView").style.display = "flex";
+        document.getElementById("panelChatName").textContent = name;
+        document.getElementById("panelChatInitial").textContent = name[0];
+        document.getElementById(
+          "panelChatAvatar"
+        ).style.background = `linear-gradient(135deg, ${color}, ${color}dd)`;
+
+        // Scroll to bottom
+        const messagesArea = document.getElementById("panelMessagesArea");
+        messagesArea.scrollTop = messagesArea.scrollHeight;
+      }
+
+      function closePanelChat() {
+        document.getElementById("chatView").style.display = "none";
+        document.getElementById("contactsView").style.display = "flex";
+      }
+
+      function sendPanelMessage() {
+        const input = document.getElementById("panelMessageInput");
+        const text = input.value.trim();
+        if (!text) return;
+
+        const messagesArea = document.getElementById("panelMessagesArea");
+        const now = new Date();
+        const time = now.toLocaleTimeString("ar", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+
+        const bubble = document.createElement("div");
+        bubble.style.cssText =
+          "display: flex; justify-content: flex-start; margin-bottom: 4px;";
+        bubble.innerHTML = `
+                <div style="max-width: 80%; background: #005c4b; padding: 8px 12px; border-radius: 8px 8px 8px 0;">
+                    <div style="color: #e9edef; font-size: 14px; line-height: 1.4;">${text}</div>
+                    <div style="color: rgba(255,255,255,0.5); font-size: 11px; text-align: right; margin-top: 4px;">${time}</div>
+                </div>
+            `;
+        messagesArea.appendChild(bubble);
+        messagesArea.scrollTop = messagesArea.scrollHeight;
+        input.value = "";
+        updatePanelSendBtn();
+      }
+
+      function updatePanelSendBtn() {
+        const input = document.getElementById("panelMessageInput");
+        const icon = document.getElementById("panelSendIcon");
+        if (input && input.value.trim()) {
+          icon.className = "fas fa-paper-plane";
+        } else {
+          icon.className = "fas fa-microphone";
+        }
+      }
+
+      let isPanelRecording = false;
+      function togglePanelVoice() {
+        const input = document.getElementById("panelMessageInput");
+        if (input && input.value.trim()) {
+          sendPanelMessage();
+          return;
+        }
+
+        isPanelRecording = !isPanelRecording;
+        const icon = document.getElementById("panelSendIcon");
+
+        if (isPanelRecording) {
+          icon.className = "fas fa-stop";
+          icon.style.color = "#ef4444";
+        } else {
+          icon.className = "fas fa-microphone";
+          icon.style.color = "white";
+
+          // Add voice message
+          const messagesArea = document.getElementById("panelMessagesArea");
+          const now = new Date();
+          const time = now.toLocaleTimeString("ar", {
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+
+          const bubble = document.createElement("div");
+          bubble.style.cssText =
+            "display: flex; justify-content: flex-start; margin-bottom: 4px;";
+          bubble.innerHTML = `
+                    <div style="max-width: 80%; background: #005c4b; padding: 8px 12px; border-radius: 8px 8px 8px 0;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <button style="width: 32px; height: 32px; background: #fff; border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i class="fas fa-play" style="color: #005c4b; font-size: 12px;"></i>
+                            </button>
+                            <div style="flex: 1; display: flex; align-items: center; gap: 8px;">
+                                <div style="flex: 1; height: 4px; background: rgba(255,255,255,0.3); border-radius: 2px;">
+                                    <div style="width: 100%; height: 100%; background: #fff; border-radius: 2px;"></div>
+                                </div>
+                                <span style="color: rgba(255,255,255,0.7); font-size: 11px;">0:05</span>
+                            </div>
+                        </div>
+                        <div style="color: rgba(255,255,255,0.5); font-size: 11px; text-align: right; margin-top: 4px;">${time}</div>
+                    </div>
+                `;
+          messagesArea.appendChild(bubble);
+          messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+      }
+
+      // Update send button on input
+      document
+        .getElementById("panelMessageInput")
+        ?.addEventListener("input", updatePanelSendBtn);
+
+      // Handle file attachments in panel
+      document
+        .getElementById("panelImageInput")
+        ?.addEventListener("change", function (e) {
+          const file = e.target.files[0];
+          if (!file) return;
+
+          const messagesArea = document.getElementById("panelMessagesArea");
+          const now = new Date();
+          const time = now.toLocaleTimeString("ar", {
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+
+          const bubble = document.createElement("div");
+          bubble.style.cssText =
+            "display: flex; justify-content: flex-start; margin-bottom: 4px;";
+          bubble.innerHTML = `
+                <div style="max-width: 80%; background: #005c4b; padding: 4px; border-radius: 8px;">
+                    <div style="background: #0b141a; border-radius: 6px; padding: 40px; text-align: center; margin-bottom: 4px;">
+                        <i class="fas fa-image" style="font-size: 32px; color: #00a884;"></i>
+                    </div>
+                    <div style="padding: 4px 8px;">
+                        <div style="color: #e9edef; font-size: 13px;">${file.name}</div>
+                        <div style="color: rgba(255,255,255,0.5); font-size: 11px; text-align: right;">${time}</div>
+                    </div>
+                </div>
+            `;
+          messagesArea.appendChild(bubble);
+          messagesArea.scrollTop = messagesArea.scrollHeight;
+          e.target.value = "";
+        });
+
+      document
+        .getElementById("panelFileInput")
+        ?.addEventListener("change", function (e) {
+          const file = e.target.files[0];
+          if (!file) return;
+
+          const messagesArea = document.getElementById("panelMessagesArea");
+          const now = new Date();
+          const time = now.toLocaleTimeString("ar", {
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+
+          const bubble = document.createElement("div");
+          bubble.style.cssText =
+            "display: flex; justify-content: flex-start; margin-bottom: 4px;";
+          bubble.innerHTML = `
+                <div style="max-width: 80%; background: #005c4b; padding: 8px 12px; border-radius: 8px 8px 8px 0;">
+                    <div style="display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 6px;">
+                        <i class="fas fa-file-alt" style="font-size: 28px; color: #00a884;"></i>
+                        <div>
+                            <div style="color: #e9edef; font-size: 13px;">${
+                              file.name
+                            }</div>
+                            <div style="color: rgba(255,255,255,0.5); font-size: 11px;">${(
+                              file.size / 1024
+                            ).toFixed(1)} KB</div>
+                        </div>
+                    </div>
+                    <div style="color: rgba(255,255,255,0.5); font-size: 11px; text-align: right; margin-top: 4px;">${time}</div>
+                </div>
+            `;
+          messagesArea.appendChild(bubble);
+          messagesArea.scrollTop = messagesArea.scrollHeight;
+          e.target.value = "";
+        });
+
+      // User Menu Toggle
+      function toggleUserMenu() {
+        const menu = document.getElementById("userMenu");
+        menu.classList.toggle("show");
+      }
+
+      // Close user menu when clicking outside
+      document.addEventListener("click", function (e) {
+        const menu = document.getElementById("userMenu");
+        const btn = document.getElementById("userAvatarBtn");
+        if (
+          menu &&
+          btn &&
+          !menu.contains(e.target) &&
+          !btn.contains(e.target)
+        ) {
+          menu.classList.remove("show");
+        }
+      });
+
+      // Change Password Modal
+      function showChangePasswordModal() {
+        const modal = document.createElement("div");
+        modal.id = "changePasswordModal";
+        modal.style.cssText =
+          "position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 2000; display: flex; align-items: center; justify-content: center;";
+        modal.innerHTML = `
+                <div style="background: #1a1f26; border-radius: 12px; padding: 24px; width: 90%; max-width: 400px; border: 1px solid rgba(255,255,255,0.1);">
+                    <h3 style="margin: 0 0 20px; color: #e9edef;">تغيير كلمة المرور</h3>
+                    <form id="changePasswordForm">
+                        <div style="margin-bottom: 16px;">
+                            <label style="display: block; color: #8b949e; font-size: 13px; margin-bottom: 6px;">كلمة المرور الحالية</label>
+                            <input type="password" name="current_password" required style="width: 100%; padding: 10px 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #e9edef; font-size: 14px;">
+                        </div>
+                        <div style="margin-bottom: 16px;">
+                            <label style="display: block; color: #8b949e; font-size: 13px; margin-bottom: 6px;">كلمة المرور الجديدة</label>
+                            <input type="password" name="new_password" required style="width: 100%; padding: 10px 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #e9edef; font-size: 14px;">
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: block; color: #8b949e; font-size: 13px; margin-bottom: 6px;">تأكيد كلمة المرور</label>
+                            <input type="password" name="confirm_password" required style="width: 100%; padding: 10px 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #e9edef; font-size: 14px;">
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button type="submit" style="flex: 1; padding: 10px; background: var(--primary); color: white; border: none; border-radius: 6px; font-size: 14px; cursor: pointer;">حفظ</button>
+                            <button type="button" onclick="closeChangePasswordModal()" style="flex: 1; padding: 10px; background: transparent; color: #8b949e; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; font-size: 14px; cursor: pointer;">إلغاء</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+        document.body.appendChild(modal);
+        toggleUserMenu();
+      }
+
+      function closeChangePasswordModal() {
+        const modal = document.getElementById("changePasswordModal");
+        if (modal) modal.remove();
+      }
+
+      // Taskbar Functions
+      const TASKBAR_STORAGE_KEY = "fb_taskbar_apps";
+
+      function loadTaskbarApps() {
+        try {
+          const stored = localStorage.getItem(TASKBAR_STORAGE_KEY);
+          if (!stored) return [];
+          const parsed = JSON.parse(stored);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.map((app) => ({
+            id: app.id,
+            name: app.name,
+            icon: app.icon,
+            url: app.url,
+            color: app.color || '#01672b',
+            pinned: app.pinned || false,
+            running: false,
+          }));
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveTaskbarApps() {
+        try {
+          // Save all apps (pinned and running) like Windows taskbar
+          const allApps = taskbarApps.map((app) => ({
+            id: app.id,
+            name: app.name,
+            icon: app.icon,
+            url: app.url,
+            color: app.color || '#01672b',
+            pinned: app.pinned || false,
+          }));
+          localStorage.setItem(TASKBAR_STORAGE_KEY, JSON.stringify(allApps));
+        } catch (err) {
+          // Ignore storage errors (private mode or quota)
+        }
+      }
+
+      const taskbarApps = loadTaskbarApps();
+
+      function addToTaskbar(appId, appName, appIcon, appUrl, appColor) {
+        // Find by ID or URL to prevent duplicates (especially if ID generation varies)
+        const existing = taskbarApps.find((a) => a.id === appId || a.url === appUrl);
+        if (existing) {
+          // If we found it by URL but ID was different, maybe update ID?
+          // For now just treat it as the same app and update properties
+          
+          existing.name = appName; // Update name if changed
+          
+          // Don't overwrite icon/color if they are generic and getting specific or vice versa
+          // But usually newer info is better
+          existing.icon = appIcon;
+          existing.url = appUrl; // Update to current URL (might have new query params)
+          existing.color = appColor || existing.color || '#01672b';
+          existing.running = true;
+          updateTaskbarUI();
+          return;
+        }
+
+        taskbarApps.push({
+          id: appId,
+          name: appName,
+          icon: appIcon,
+          url: appUrl,
+          color: appColor || '#01672b',
+          running: true,
+          pinned: false,
+        });
+        updateTaskbarUI();
+      }
+
+      function togglePinApp(appId) {
+        const app = taskbarApps.find((a) => a.id === appId);
+        if (app) {
+          app.pinned = !app.pinned;
+          
+          // Reorder array
+          const idx = taskbarApps.indexOf(app);
+          taskbarApps.splice(idx, 1);
+          
+          if (app.pinned) {
+            // Find index of last pinned item
+            let lastPinnedIdx = -1;
+            for(let i=0; i<taskbarApps.length; i++) {
+                if(taskbarApps[i].pinned) lastPinnedIdx = i;
+            }
+            // Insert after last pinned (or at start if none)
+            taskbarApps.splice(lastPinnedIdx + 1, 0, app);
+          } else {
+             // Move to end
+             taskbarApps.push(app);
+          }
+          
+          updateTaskbarUI();
+        }
+      }
+
+      function closeTaskbarApp(appId) {
+        const app = taskbarApps.find((a) => a.id === appId);
+        if (app) {
+          const currentAppId = document.body.dataset.taskbarId || window.location.pathname;
+          const isCurrentApp = (appId === currentAppId);
+
+          if (app.pinned) {
+            app.running = false;
+          } else {
+            const idx = taskbarApps.indexOf(app);
+            taskbarApps.splice(idx, 1);
+          }
+          updateTaskbarUI();
+
+          if (isCurrentApp) {
+            window.location.href = '/';
+          }
+        }
+      }
+
+      function updateTaskbarUI() {
+        const runningSection = document.getElementById("taskbarSection");
+        const pinnedSection = document.getElementById("pinnedAppsSection");
+        
+        if (runningSection) runningSection.innerHTML = "";
+        if (pinnedSection) pinnedSection.innerHTML = "";
+
+        taskbarApps.forEach((app) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "taskbar-item" +
+            (app.running ? " running" : "") +
+            (app.pinned ? " pinned" : "");
+          btn.title = app.name;
+          
+          // Create icon with app color
+          const iconColor = app.color || '#01672b';
+          btn.innerHTML = `<div class="taskbar-app-icon" style="width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; background: ${iconColor}20; border: 1px solid ${iconColor}; color: ${iconColor};"><i class="fas fa-${app.icon}" style="font-size: 12px;"></i></div>
+                           <span class="nav-label" style="margin-right: 12px; color: var(--text-primary);">${app.name}</span>`;
+          
+          btn.onclick = () => (window.location.href = app.url);
+          btn.oncontextmenu = (e) => {
+            e.preventDefault();
+            showTaskbarContextMenu(e, app);
+          };
+
+          if (app.pinned && pinnedSection) {
+            pinnedSection.appendChild(btn);
+          } else if (runningSection) {
+            runningSection.appendChild(btn);
+          }
+        });
+        saveTaskbarApps();
+      }
+
+      function showTaskbarContextMenu(e, app) {
+        // Remove existing context menu
+        document
+          .querySelectorAll(".taskbar-context-menu")
+          .forEach((m) => m.remove());
+
+        const menu = document.createElement("div");
+        menu.className = "taskbar-context-menu";
+        menu.innerHTML = `
+                <div class="user-menu-item" onclick="window.location.href='${
+                  app.url
+                }'"><i class="fas fa-external-link-alt"></i> فتح</div>
+                <div class="user-menu-item" onclick="togglePinApp('${
+                  app.id
+                }')"><i class="fas fa-thumbtack"></i> ${
+          app.pinned ? "إلغاء التثبيت" : "تثبيت"
+        }</div>
+                <div class="user-menu-divider"></div>
+                <div class="user-menu-item" onclick="closeTaskbarApp('${
+                  app.id
+                }')" style="color: #f85149;"><i class="fas fa-times" style="color: #f85149;"></i> إغلاق</div>
+            `;
+        
+        // Apply base styles
+        menu.style.cssText = `position: fixed; background: #1a1f26; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px 0; min-width: 150px; z-index: 2000; box-shadow: 0 4px 12px rgba(0,0,0,0.4);`;
+        
+        document.body.appendChild(menu);
+        
+        // Calculate position after menu is in DOM to get its dimensions
+        const menuRect = menu.getBoundingClientRect();
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        
+        // Position to the left of the sidebar (RTL layout)
+        let left = e.clientX - menuRect.width - 10;
+        let top = e.clientY - menuRect.height / 2;
+        
+        // Keep within horizontal bounds
+        if (left < 10) {
+          left = e.clientX + 10; // Show on right side instead
+        }
+        if (left + menuRect.width > viewportWidth - 10) {
+          left = viewportWidth - menuRect.width - 10;
+        }
+        
+        // Keep within vertical bounds
+        if (top < 10) {
+          top = 10;
+        }
+        if (top + menuRect.height > viewportHeight - 10) {
+          top = viewportHeight - menuRect.height - 10;
+        }
+        
+        menu.style.left = left + 'px';
+        menu.style.top = top + 'px';
+
+        // Close on click outside
+        setTimeout(() => {
+          document.addEventListener("click", function closeMenu() {
+            menu.remove();
+            document.removeEventListener("click", closeMenu);
+          });
+        }, 100);
+      }
+
+      function registerCurrentApp() {
+        const body = document.body;
+        const appId = body.dataset.taskbarId || window.location.pathname;
+        if (!appId) return;
+        const appName = body.dataset.taskbarName || document.title || "App";
+        const appIcon = body.dataset.taskbarIcon || "window-maximize";
+        const appColor = body.dataset.taskbarColor || "#01672b";
+        const appUrl = window.location.pathname + window.location.search;
+        addToTaskbar(appId, appName, appIcon, appUrl, appColor);
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        updateTaskbarUI();
+        registerCurrentApp();
+      });
+      // ================= MESSAGES & USER PANEL LOGIC =================
+
+      let currentChatUserId = null;
+
+      function toggleUserPanel() {
+        const panel = document.getElementById("userPanel");
+        if(!panel) return;
+        const isOpen = panel.classList.contains("open");
+        closeAllPanels();
+        if (!isOpen) {
+          panel.classList.add("open");
+        }
+      }
+
+      function toggleMessagesPanel() {
+        const panel = document.getElementById("messagesPanel");
+        if(!panel) return;
+        const isOpen = panel.classList.contains("open");
+        closeAllPanels();
+        if (!isOpen) {
+          panel.classList.add("open");
+          panel.style.width = "400px";
+          loadContacts();
+        } else {
+             panel.style.width = "0";
+        }
+      }
+      
+      // Update closeAllPanels to handle messagesPanel width and userPanel
+      const originalCloseAllPanels = closeAllPanels;
+      closeAllPanels = function() {
+          if(typeof originalCloseAllPanels === 'function') originalCloseAllPanels();
+          
+          const msgPanel = document.getElementById("messagesPanel");
+          if(msgPanel) {
+              msgPanel.classList.remove("open");
+              msgPanel.style.width = "0";
+          }
+          
+          const userPanel = document.getElementById("userPanel");
+          if(userPanel) {
+              userPanel.classList.remove("open");
+          }
+      }
+
+      async function loadContacts() {
+        const list = document.getElementById('contactsList');
+        list.innerHTML = '<div style="text-align: center; padding: 20px; color: #8b949e;"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</div>';
+        
+        try {
+            const res = await fetch('/api/messages/contacts');
+            const contacts = await res.json();
+            
+            if (contacts.length === 0) {
+                list.innerHTML = '<div style="text-align: center; padding: 20px; color: #8b949e;">لا توجد محادثات سابقة</div>';
+                return;
+            }
+            
+            list.innerHTML = '';
+            contacts.forEach(c => {
+                const initial = c.name.charAt(0);
+                const bg = '#00a884'; // Default color
+                // Create avatar element
+                let avatarHtml = `<div style="width: 49px; height: 49px; background: ${bg}; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; color: white; font-weight: 600;">${initial}</div>`;
+                if (c.image) {
+                    avatarHtml = `<img src="/static/uploads/${c.image}" style="width: 49px; height: 49px; border-radius: 50%; object-fit: cover;">`;
+                }
+
+                const item = document.createElement('div');
+                item.style.cssText = "display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); cursor: pointer; transition: background 0.2s;";
+                item.onmouseover = function() { this.style.background='#202c33'; };
+                item.onmouseout = function() { this.style.background='transparent'; };
+                item.onclick = () => loadChat(c.id, c.name, c.image);
+                
+                item.innerHTML = `
+                    ${avatarHtml}
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                            <span style="color: #e9edef; font-size: 15px;">${c.name}</span>
+                            <span style="color: #00a884; font-size: 11px;">${c.time}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="color: #8696a0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px;">${c.last_message}</span>
+                            ${c.unread > 0 ? `<span style="background: #00a884; color: #111b21; font-size: 11px; padding: 2px 6px; border-radius: 10px; font-weight: 600;">${c.unread}</span>` : ''}
+                        </div>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        } catch (e) {
+            list.innerHTML = '<div style="text-align: center; padding: 20px; color: #f85149;">حدث خطأ في التحميل</div>';
+        }
+      }
+
+      async function showUserSearch() {
+          const query = prompt("أدخل اسم المستخدم للبحث:");
+          if (!query) return;
+          
+          try {
+              const res = await fetch(`/api/users/search?q=${encodeURIComponent(query)}`);
+              const users = await res.json();
+              
+              if(users.length === 0) {
+                  alert("لم يتم العثور على مستخدمين");
+                  return;
+              }
+              
+              // Simplistic selection: start chat with first result or list them
+              // For now, let's just pick the first one to start chat
+              const u = users[0];
+              if(confirm(`هل تريد بدء محادثة مع: ${u.name} (${u.role})؟`)) {
+                  loadChat(u.id, u.name, u.image);
+              }
+          } catch(e) {
+              alert("خطأ في البحث");
+          }
+      }
+
+      async function loadChat(userId, userName, userAvatar) {
+          currentChatUserId = userId;
+          document.getElementById('contactsView').style.display = 'none';
+          document.getElementById('chatView').style.display = 'flex';
+          
+          document.getElementById('chatUserName').innerText = userName;
+          const avatarEl = document.getElementById('chatUserAvatar');
+          if (userAvatar) {
+              avatarEl.innerHTML = `<img src="/static/uploads/${userAvatar}" style="width: 100%; height: 100%; object-fit: cover;">`;
+          } else {
+              avatarEl.innerHTML = `<span style="color: white; font-size: 16px; font-weight: 600;">${userName.charAt(0)}</span>`;
+          }
+          
+          const msgArea = document.getElementById('messagesArea');
+          msgArea.innerHTML = '<div style="text-align: center; color: #8b949e; margin-top: 20px;"><i class="fas fa-spinner fa-spin"></i></div>';
+          
+          try {
+              const res = await fetch(`/api/messages/chat/${userId}`);
+              const messages = await res.json();
+              msgArea.innerHTML = '';
+              
+              messages.forEach(msg => {
+                  const isMe = msg.sender_id == {{ session.get('user_id', 0) }}; // Assuming render logic or fetch current user id
+                  // In JS, we can't easily access session ID unless put in a variable. 
+                  // Let's assume Flask renders user_id into a script var or we deduce it.
+                  // Actually, checking sender_id vs current is tricky without ID.
+                  // BUT we know who we are chatting WITH (userId). If sender_id == userId, it's THEM. Else it's ME.
+                  const isIncoming = msg.sender_id === userId;
+                  appendMessage(msg.content, msg.created_at, isIncoming);
+              });
+              
+              msgArea.scrollTop = msgArea.scrollHeight;
+          } catch (e) {
+              msgArea.innerHTML = '<div style="text-align: center; color: #f85149;">فشل تحميل الرسائل</div>';
+          }
+      }
+      
+      function showContactsView() {
+          document.getElementById('chatView').style.display = 'none';
+          document.getElementById('contactsView').style.display = 'flex';
+          currentChatUserId = null;
+          loadContacts(); // Refresh
+      }
+      
+      function appendMessage(text, dateStr, isIncoming) {
+          const msgArea = document.getElementById('messagesArea');
+          const div = document.createElement('div');
+          div.style.cssText = `display: flex; justify-content: ${isIncoming ? 'flex-start' : 'flex-end'}; margin-bottom: 4px;`;
+          
+          const time = new Date(dateStr).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+          
+          div.innerHTML = `
+            <div style="max-width: 80%; background: ${isIncoming ? '#202c33' : '#005c4b'}; padding: 8px 12px; border-radius: 8px;">
+                <div style="color: #e9edef; font-size: 14px; line-height: 1.4;">${text}</div>
+                <div style="color: rgba(255, 255, 255, 0.5); font-size: 11px; text-align: ${isIncoming ? 'left' : 'right'}; margin-top: 4px;">${time}</div>
+            </div>
+          `;
+          msgArea.appendChild(div);
+          msgArea.scrollTop = msgArea.scrollHeight;
+      }
+
+      async function sendMessage() {
+          const input = document.getElementById('messageInput');
+          const text = input.value.trim();
+          if (!text || !currentChatUserId) return;
+          
+          // Optimistic UI
+          appendMessage(text, new Date().toISOString(), false);
+          input.value = '';
+          
+          try {
+              await fetch('/api/messages/send', {
+                  method: 'POST',
+                  headers: {'Content-Type': 'application/json'},
+                  body: JSON.stringify({
+                      recipient_id: currentChatUserId,
+                      content: text
+                  })
+              });
+          } catch(e) {
+              console.error("Failed to send", e);
+              // Maybe show error
+          }
+      }
+
+
+      // Toolbar Action Triggers
+      function triggerAdd() {
+        if (typeof window.onAddButtonClick === 'function') {
+          window.onAddButtonClick();
+        }
+      }
+
+      function triggerEdit() {
+        if (typeof window.onEditButtonClick === 'function') {
+          window.onEditButtonClick();
+        }
+      }
+
+      function triggerDelete() {
+        if (typeof window.onDeleteButtonClick === 'function') {
+          window.onDeleteButtonClick();
+        }
+      }
+
+      function toggleSharedMenu() {
+        const menu = document.getElementById("sharedMenuDropdown");
+        if (menu.style.display === "block") {
+          menu.style.display = "none";
+        } else {
+          menu.style.display = "block";
+        }
+      }
+
+      // Close shared menu when clicking outside
+      window.onclick = function(event) {
+        if (!event.target.closest('#sharedMenuToggle') && !event.target.closest('#sharedMenuDropdown')) {
+          const menu = document.getElementById("sharedMenuDropdown");
+          if (menu && menu.style.display === "block") {
+            menu.style.display = "none";
+          }
+        }
+      }
+    </script>
+    
+    <style>
+      .dropdown-item:hover {
+        background-color: rgba(255, 255, 255, 0.05) !important;
+        color: var(--primary-light) !important;
+      }
+    </style>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

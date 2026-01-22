@@ -1,0 +1,66 @@
+{% extends "user/base.html" %}
+
+{% block title %}لوحتي - طالب{% endblock %}
+
+{% block content %}
+<div class="page-header" style="text-align: center;">
+    <div>
+        <div style="width: 100px; height: 100px; background: linear-gradient(135deg, #01672B, #02a844); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 48px;">
+            🎓
+        </div>
+        <h1 class="page-title">مرحباً، {{ session.get('user_name', 'الطالب') }}</h1>
+        <p class="page-subtitle">بوابتك نحو المستقبل المهني</p>
+    </div>
+</div>
+
+<div class="stats-grid" style="margin-top: 30px;">
+    <div class="stat-card">
+        <div class="stat-icon students">
+            <i class="fas fa-book"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ session.get('student_level', '-') }}</h3>
+            <p>المستوى الأكاديمي</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon colleges">
+            <i class="fas fa-graduation-cap"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ session.get('student_major', 'غير محدد') }}</h3>
+            <p>التخصص</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon {{ 'pending' if session.get('student_status') == 'pending' else 'students' }}">
+            <i class="fas fa-{{ 'clock' if session.get('student_status') == 'pending' else 'check-circle' }}"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ 'قيد المراجعة' if session.get('student_status') == 'pending' else 'نشط' }}</h3>
+            <p>حالة الحساب</p>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 30px; text-align: center;">
+    <div class="card-header" style="justify-content: center;">
+        <h2 class="card-title">
+            <i class="fas fa-mobile-alt" style="color: var(--primary-light);"></i>
+            استخدم تطبيق Flutter
+        </h2>
+    </div>
+    <p style="color: var(--text-secondary); margin-bottom: 20px;">
+        للوصول إلى جميع ميزات الطالب مثل السيرة الذاتية، المهارات، والفرص الوظيفية<br>
+        يرجى استخدام تطبيق جسر المستقبل على الهاتف أو سطح المكتب
+    </p>
+    <div class="btn-group" style="justify-content: center;">
+        <span class="badge badge-info" style="padding: 12px 24px; font-size: 1rem;">
+            <i class="fas fa-info-circle"></i>
+            هذه الواجهة للعرض فقط
+        </span>
+    </div>
+</div>
+{% endblock %}

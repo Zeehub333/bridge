@@ -1,0 +1,132 @@
+{% extends "unified_base.html" %}
+
+{% block title %}التقارير{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-chart-bar"></i>
+            التقارير والإحصائيات
+        </h1>
+        <p class="page-subtitle">إنشاء وتصدير التقارير</p>
+    </div>
+</div>
+
+<!-- Report Generator -->
+<div class="content-card" style="margin-bottom: 20px;">
+    <h4 style="margin: 0 0 20px;">إنشاء تقرير جديد</h4>
+    <form action="{{ url_for('company_generate_report') }}" method="POST">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+            <div class="form-group" style="margin: 0;">
+                <label class="form-label">نوع التقرير</label>
+                <select name="report_type" class="form-input" required>
+                    <option value="jobs">تقرير الفرص المنشورة</option>
+                    <option value="applications">تقرير المتقدمين</option>
+                    <option value="evaluations">تقرير تقييمات الطلاب</option>
+                    <option value="curriculum">تقرير تغذية المناهج</option>
+                    <option value="summary">تقرير شامل</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin: 0;">
+                <label class="form-label">من تاريخ</label>
+                <input type="date" name="from_date" class="form-input">
+            </div>
+            <div class="form-group" style="margin: 0;">
+                <label class="form-label">إلى تاريخ</label>
+                <input type="date" name="to_date" class="form-input">
+            </div>
+            <div class="form-group" style="margin: 0;">
+                <label class="form-label">تصدير كـ</label>
+                <select name="format" class="form-input">
+                    <option value="view">عرض على الشاشة</option>
+                    <option value="pdf">PDF</option>
+                    <option value="excel">Excel</option>
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top: 20px;">
+            <i class="fas fa-file-alt"></i>
+            إنشاء التقرير
+        </button>
+    </form>
+</div>
+
+<!-- Quick Stats -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon blue"><i class="fas fa-briefcase"></i></div>
+        <div class="stat-info">
+            <h3>{{ stats.total_jobs or 0 }}</h3>
+            <p>إجمالي الفرص</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-users"></i></div>
+        <div class="stat-info">
+            <h3>{{ stats.total_applicants or 0 }}</h3>
+            <p>إجمالي المتقدمين</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon orange"><i class="fas fa-star"></i></div>
+        <div class="stat-info">
+            <h3>{{ stats.total_evaluations or 0 }}</h3>
+            <p>تقييمات الطلاب</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon purple"><i class="fas fa-comment"></i></div>
+        <div class="stat-info">
+            <h3>{{ stats.total_feedbacks or 0 }}</h3>
+            <p>تغذيات المناهج</p>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Reports -->
+<div class="content-card">
+    <div class="card-header">
+        <h3 class="card-title">التقارير السابقة</h3>
+    </div>
+    
+    {% if recent_reports %}
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background: #f8fafc; text-align: right;">
+                <th style="padding: 12px;">النوع</th>
+                <th style="padding: 12px;">الفترة</th>
+                <th style="padding: 12px;">التاريخ</th>
+                <th style="padding: 12px;">إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for report in recent_reports %}
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 12px;">
+                    <span class="badge badge-info">{{ report.type_label }}</span>
+                </td>
+                <td style="padding: 12px; color: #64748b;">{{ report.period }}</td>
+                <td style="padding: 12px; color: #64748b; font-size: 13px;">{{ report.created_at.strftime('%Y-%m-%d') if report.created_at else '' }}</td>
+                <td style="padding: 12px;">
+                    <div style="display: flex; gap: 8px;">
+                        <a href="{{ url_for('company_view_report', report_id=report.id) }}" class="btn btn-outline" style="padding: 6px 10px; font-size: 12px;">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        <a href="{{ url_for('company_download_report', report_id=report.id, format='pdf') }}" class="btn btn-outline" style="padding: 6px 10px; font-size: 12px;">
+                            <i class="fas fa-file-pdf"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align: center; padding: 40px; color: #94a3b8;">
+        <i class="fas fa-file-alt" style="font-size: 40px; margin-bottom: 15px;"></i>
+        <p>لا توجد تقارير سابقة</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

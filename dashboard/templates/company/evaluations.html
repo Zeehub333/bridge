@@ -1,0 +1,183 @@
+{% extends "unified_base.html" %}
+
+{% block title %}تقييم الطلاب{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-star"></i>
+            تقييم الطلاب
+        </h1>
+        <p class="page-subtitle">تقييم أداء الطلاب وتوفير تغذية راجعة</p>
+    </div>
+</div>
+
+<!-- Add Evaluation Card -->
+<div class="content-card" style="margin-bottom: 20px;">
+    <h4 style="margin: 0 0 15px;">إضافة تقييم جديد</h4>
+    <form action="{{ url_for('company_save_evaluation') }}" method="POST">
+        <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 15px; align-items: flex-end;">
+            <div class="form-group" style="margin: 0;">
+                <label class="form-label">الطالب</label>
+                <select name="student_id" class="form-input" required>
+                    <option value="">اختر الطالب...</option>
+                    {% for student in students %}
+                    <option value="{{ student.id }}">{{ student.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin: 0;">
+                <label class="form-label">الفرصة (اختياري)</label>
+                <select name="job_id" class="form-input">
+                    <option value="">اختر الفرصة...</option>
+                    {% for job in jobs %}
+                    <option value="{{ job.id }}">{{ job.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="button" onclick="showEvaluationModal()" class="btn btn-primary" style="height: 42px;">
+                <i class="fas fa-plus"></i>
+                إضافة تقييم
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Evaluations History -->
+<div class="content-card">
+    <div class="card-header">
+        <h3 class="card-title">سجل التقييمات</h3>
+    </div>
+    
+    {% if evaluations %}
+    <table class="table-light" style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background: #f8fafc; text-align: right;">
+                <th style="padding: 14px;">الطالب</th>
+                <th style="padding: 14px;">الفرصة</th>
+                <th style="padding: 14px;">التقييم</th>
+                <th style="padding: 14px;">التاريخ</th>
+                <th style="padding: 14px;">إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ev in evaluations %}
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 14px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 35px; height: 35px; background: #3b82f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 14px;">
+                            {{ ev.student_name[0] if ev.student_name else 'U' }}
+                        </div>
+                        <strong>{{ ev.student_name }}</strong>
+                    </div>
+                </td>
+                <td style="padding: 14px; color: #64748b;">{{ ev.job_title or '-' }}</td>
+                <td style="padding: 14px;">
+                    <div style="color: #f59e0b;">
+                        {% for i in range(5) %}
+                        <i class="fas fa-star" style="color: {{ '#f59e0b' if i < ev.rating else '#e2e8f0' }};"></i>
+                        {% endfor %}
+                    </div>
+                </td>
+                <td style="padding: 14px; color: #64748b; font-size: 13px;">
+                    {{ ev.created_at.strftime('%Y-%m-%d') if ev.created_at else '' }}
+                </td>
+                <td style="padding: 14px;">
+                    <div style="display: flex; gap: 8px;">
+                        <button onclick="editEvaluation({{ ev.id }})" class="btn btn-outline" style="padding: 6px 10px; font-size: 12px;">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <form action="{{ url_for('company_delete_evaluation', ev_id=ev.id) }}" method="POST" style="display: inline;">
+                            <button type="submit" class="btn btn-outline" style="padding: 6px 10px; font-size: 12px; color: #ef4444;" onclick="return confirm('هل أنت متأكد من الحذف؟')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align: center; padding: 60px; color: #94a3b8;">
+        <i class="fas fa-star" style="font-size: 50px; margin-bottom: 20px;"></i>
+        <h3>لا توجد تقييمات</h3>
+        <p>ابدأ بتقييم الطلاب المتعاملين مع شركتك</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Evaluation Modal -->
+<div id="evaluationModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div class="light-surface" style="border-radius: 12px; padding: 25px; width: 90%; max-width: 500px;">
+        <h3 style="margin: 0 0 20px;">إضافة تقييم</h3>
+        <form action="{{ url_for('company_save_evaluation') }}" method="POST">
+            <input type="hidden" name="student_id" id="evalStudentId">
+            <input type="hidden" name="job_id" id="evalJobId">
+            
+            <div class="form-group">
+                <label class="form-label">التقييم</label>
+                <div style="display: flex; gap: 10px; font-size: 28px; color: #e2e8f0;" id="ratingStars">
+                    {% for i in range(1, 6) %}
+                    <i class="fas fa-star" data-rating="{{ i }}" onclick="setRating({{ i }})" style="cursor: pointer;"></i>
+                    {% endfor %}
+                </div>
+                <input type="hidden" name="rating" id="ratingInput" value="0">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">مجالات الأداء</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <label style="display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" name="areas[]" value="communication"> التواصل
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" name="areas[]" value="technical"> المهارات التقنية
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" name="areas[]" value="teamwork"> العمل الجماعي
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" name="areas[]" value="punctuality"> الالتزام
+                    </label>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">ملاحظات</label>
+                <textarea name="comment" class="form-input" rows="4" placeholder="اكتب ملاحظاتك عن الطالب..."></textarea>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button type="submit" class="btn btn-primary">حفظ التقييم</button>
+                <button type="button" onclick="closeEvalModal()" class="btn btn-outline">إلغاء</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function showEvaluationModal() {
+    const studentId = document.querySelector('select[name="student_id"]').value;
+    const jobId = document.querySelector('select[name="job_id"]').value;
+    if (!studentId) {
+        alert('الرجاء اختيار الطالب');
+        return;
+    }
+    document.getElementById('evalStudentId').value = studentId;
+    document.getElementById('evalJobId').value = jobId;
+    document.getElementById('evaluationModal').style.display = 'flex';
+}
+function closeEvalModal() {
+    document.getElementById('evaluationModal').style.display = 'none';
+}
+function setRating(rating) {
+    document.getElementById('ratingInput').value = rating;
+    const stars = document.querySelectorAll('#ratingStars i');
+    stars.forEach((star, index) => {
+        star.style.color = index < rating ? '#f59e0b' : '#e2e8f0';
+    });
+}
+</script>
+{% endblock %}

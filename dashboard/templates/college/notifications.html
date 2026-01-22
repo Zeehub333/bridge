@@ -1,0 +1,98 @@
+{% extends "unified_base.html" %}
+
+{% block title %}التنبيهات{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">التنبيهات الأكاديمية</h1>
+        <p class="page-subtitle">إرسال وإدارة التنبيهات</p>
+    </div>
+    <button class="btn btn-primary" onclick="document.getElementById('sendModal').style.display='flex'">
+        <i class="fas fa-paper-plane"></i>
+        إرسال تنبيه
+    </button>
+</div>
+
+<div class="card">
+    {% if notifications %}
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+        {% for notif in notifications %}
+        {% if not notif.is_archived %}
+        <div style="display: flex; align-items: flex-start; gap: 16px; padding: 16px; background: rgba(255,255,255,0.03); border-radius: 8px; border-right: 4px solid {{ 'var(--primary)' if notif.sender_id == session.get('user_id') else 'var(--info)' }};">
+            <div style="width: 40px; height: 40px; background: {{ 'var(--primary)' if notif.sender_id == session.get('user_id') else 'var(--info)' }}; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-{{ 'paper-plane' if notif.sender_id == session.get('user_id') else 'bell' }}" style="color: white;"></i>
+            </div>
+            <div style="flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <h4 style="margin: 0;">{{ notif.title }}</h4>
+                    <span style="color: var(--text-muted); font-size: 12px;">{{ notif.created_at.strftime('%Y-%m-%d %H:%M') if notif.created_at else '' }}</span>
+                </div>
+                <p style="margin: 0; color: var(--text-secondary);">{{ notif.message }}</p>
+                <div style="margin-top: 8px;">
+                    <span class="badge {{ 'badge-success' if notif.sender_id == session.get('user_id') else 'badge-info' }}">
+                        {{ 'مُرسَل' if notif.sender_id == session.get('user_id') else 'مُستلَم' }}
+                    </span>
+                    {% if notif.recipient_type %}
+                    <span class="badge badge-warning">{{ 'للطلاب' if notif.recipient_type == 'all_students' else 'للشركات' if notif.recipient_type == 'all_companies' else notif.recipient_type }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% if notif.sender_id == session.get('user_id') %}
+            <div class="btn-group" style="flex-shrink: 0;">
+                <form action="{{ url_for('archive_notification', notif_id=notif.id) }}" method="POST" style="display:inline">
+                    <button type="submit" class="btn btn-sm btn-outline" title="أرشفة">
+                        <i class="fas fa-archive"></i>
+                    </button>
+                </form>
+                <form action="{{ url_for('delete_notification', notif_id=notif.id) }}" method="POST" style="display:inline">
+                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('حذف التنبيه؟')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-bell-slash"></i>
+        <h3>لا توجد تنبيهات</h3>
+        <p>أرسل تنبيهات للطلاب أو الشركات</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Send Modal -->
+<div id="sendModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; z-index: 1000;">
+    <div class="card" style="max-width: 500px; width: 90%;">
+        <div class="card-header">
+            <h2 class="card-title">إرسال تنبيه</h2>
+            <button onclick="document.getElementById('sendModal').style.display='none'" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary);">&times;</button>
+        </div>
+        <form action="{{ url_for('send_notification') }}" method="POST">
+            <div class="form-group">
+                <label class="form-label">إرسال إلى *</label>
+                <select name="recipient_type" class="form-input" required>
+                    <option value="all_students">جميع الطلاب</option>
+                    <option value="all_companies">جميع الشركات</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">عنوان التنبيه *</label>
+                <input type="text" name="title" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">الرسالة *</label>
+                <textarea name="message" class="form-input" rows="4" required></textarea>
+            </div>
+            <div class="btn-group" style="justify-content: flex-end; margin-top: 20px;">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('sendModal').style.display='none'">إلغاء</button>
+                <button type="submit" class="btn btn-primary">إرسال</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

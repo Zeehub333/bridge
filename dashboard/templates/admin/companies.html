@@ -1,0 +1,80 @@
+{% extends "unified_base.html" %}
+
+{% block title %}إدارة الشركات{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">إدارة الشركات</h1>
+        <p class="page-subtitle">عرض جميع الشركات المسجلة في النظام</p>
+    </div>
+</div>
+
+<div class="card">
+    {% if companies %}
+    <div class="search-box" style="margin-bottom: 0;">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="ابحث باسم الشركة..." onkeyup="filterTable()">
+    </div>
+    
+    <div class="table-container" style="margin-top: 20px;">
+        <table id="companiesTable">
+            <thead>
+                <tr>
+                    <th>اسم الشركة</th>
+                    <th>نوع الشركة</th>
+                    <th>البريد الإلكتروني</th>
+                    <th>رقم الهاتف</th>
+                    <th>الحالة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for company in companies %}
+                <tr>
+                    <td><strong>{{ company.company_name or company.full_name }}</strong></td>
+                    <td>{{ company.company_type or 'غير محدد' }}</td>
+                    <td>{{ company.email }}</td>
+                    <td>{{ company.phone or 'غير محدد' }}</td>
+                    <td>
+                        {% if company.status == 'active' %}
+                            <span class="badge badge-success">نشط</span>
+                        {% elif company.status == 'pending' %}
+                            <span class="badge badge-warning">معلق</span>
+                        {% else %}
+                            <span class="badge badge-danger">غير نشط</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-building"></i>
+        <h3>لا توجد شركات</h3>
+        <p>لم يتم تسجيل أي شركات بعد</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterTable() {
+    const input = document.getElementById('searchInput');
+    const filter = input.value.toLowerCase();
+    const table = document.getElementById('companiesTable');
+    const rows = table.getElementsByTagName('tr');
+    for (let i = 1; i < rows.length; i++) {
+        const cells = rows[i].getElementsByTagName('td');
+        let found = false;
+        for (let j = 0; j < cells.length; j++) {
+            const text = cells[j].textContent || cells[j].innerText;
+            if (text.toLowerCase().indexOf(filter) > -1) { found = true; break; }
+        }
+        rows[i].style.display = found ? '' : 'none';
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,225 @@
+{% extends "unified_base.html" %}
+
+{% block title %}إدارة المقررات{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">إدارة المقررات الدراسية</h1>
+        <p class="page-subtitle">إضافة وتعديل مقررات الكلية</p>
+    </div>
+    <div class="btn-group">
+        <button class="btn btn-outline" onclick="document.getElementById('importCoursesModal').style.display='flex'">
+            <i class="fas fa-file-excel"></i>
+            استيراد من Excel
+        </button>
+        <button class="btn btn-primary" onclick="document.getElementById('addModal').style.display='flex'">
+            <i class="fas fa-plus"></i>
+            إضافة مقرر
+        </button>
+    </div>
+</div>
+
+<!-- Import Courses Modal -->
+<div id="importCoursesModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; z-index: 1000;">
+    <div class="card" style="max-width: 500px; width: 90%;">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-file-excel" style="color: #217346;"></i> استيراد المقررات من Excel</h2>
+            <button onclick="document.getElementById('importCoursesModal').style.display='none'" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary);">&times;</button>
+        </div>
+        <form action="{{ url_for('college_import_courses') }}" method="POST" enctype="multipart/form-data">
+            <div style="padding: 16px; background: rgba(33,115,70,0.1); border-radius: 8px; margin-bottom: 16px;">
+                <p style="margin: 0 0 8px 0;"><strong>ترتيب الأعمدة المطلوب:</strong></p>
+                <small style="color: var(--text-secondary);">الرمز | اسم المقرر | المستوى | الوصف | المهارات</small>
+            </div>
+            <div class="form-group">
+                <label class="form-label">اختر ملف Excel (.xlsx)</label>
+                <input type="file" name="excel_file" accept=".xlsx,.xls" class="form-input" required>
+            </div>
+            <div class="btn-group" style="justify-content: flex-end; margin-top: 20px;">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('importCoursesModal').style.display='none'">إلغاء</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-upload"></i> استيراد</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>الرمز</th>
+                    <th>اسم المقرر</th>
+                    <th>المستوى</th>
+                    <th>المهارات</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                <tr>
+                    <td><strong>{{ course.code }}</strong></td>
+                    <td>{{ course.title }}</td>
+                    <td><span class="badge badge-info">المستوى {{ course.level }}</span></td>
+                    <td>
+                        {% if course.linked_skills %}
+                        {% for skill in course.linked_skills %}
+                        <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: #10b981; margin: 2px;">{{ skill.name }}</span>
+                        {% endfor %}
+                        {% elif course.skills_covered %}
+                        {{ (course.skills_covered[:40] + '...') if course.skills_covered|length > 40 else course.skills_covered }}
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-outline" onclick="editCourse({{ course.id }}, '{{ course.code }}', '{{ course.title }}', {{ course.level }}, '{{ course.description|default('', true)|replace("'", "\\'") }}', '{{ course.skills_covered|default('', true)|replace("'", "\\'") }}', [{% for s in course.linked_skills %}{{ s.id }}{% if not loop.last %},{% endif %}{% endfor %}])">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <form action="{{ url_for('college_delete_course', course_id=course.id) }}" method="POST" style="display:inline">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('هل أنت متأكد من حذف هذا المقرر؟')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 40px;">
+                        <i class="fas fa-book" style="font-size: 48px; color: var(--text-muted);"></i>
+                        <p style="margin-top: 16px;">لا توجد مقررات مسجلة</p>
+                        <button class="btn btn-primary" style="margin-top: 16px;" onclick="document.getElementById('addModal').style.display='flex'">
+                            <i class="fas fa-plus"></i> إضافة أول مقرر
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div id="addModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; z-index: 1000;">
+    <div class="card" style="max-width: 600px; width: 90%;">
+        <div class="card-header">
+            <h2 class="card-title">إضافة مقرر جديد</h2>
+            <button onclick="document.getElementById('addModal').style.display='none'" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary);">&times;</button>
+        </div>
+        <form action="{{ url_for('college_add_course') }}" method="POST">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label">رمز المقرر *</label>
+                    <input type="text" name="code" class="form-input" required placeholder="CS101">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">المستوى *</label>
+                    <select name="level" class="form-input" required>
+                        {% for i in range(1, 9) %}
+                        <option value="{{ i }}">المستوى {{ i }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">اسم المقرر *</label>
+                <input type="text" name="title" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">الوصف</label>
+                <textarea name="description" class="form-input" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">ربط المهارات (اختر من القائمة)</label>
+                <select name="skill_ids" class="form-input" multiple style="min-height: 100px;">
+                    {% for skill in all_skills %}
+                    <option value="{{ skill.id }}">{{ skill.name }}</option>
+                    {% endfor %}
+                </select>
+                <small style="color: var(--text-muted);">اضغط Ctrl للاختيار المتعدد</small>
+            </div>
+            <div class="form-group">
+                <label class="form-label">المهارات المكتسبة (نص حر)</label>
+                <input type="text" name="skills_covered" class="form-input" placeholder="Python, SQL, APIs">
+            </div>
+            <div class="btn-group" style="justify-content: flex-end; margin-top: 20px;">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('addModal').style.display='none'">إلغاء</button>
+                <button type="submit" class="btn btn-primary">حفظ</button>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- Edit Modal -->
+<div id="editModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; z-index: 1000;">
+    <div class="card" style="max-width: 600px; width: 90%;">
+        <div class="card-header">
+            <h2 class="card-title">تعديل المقرر</h2>
+            <button onclick="document.getElementById('editModal').style.display='none'" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary);">&times;</button>
+        </div>
+        <form id="editForm" method="POST">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label">رمز المقرر</label>
+                    <input type="text" name="code" id="edit_code" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">المستوى</label>
+                    <select name="level" id="edit_level" class="form-input" required>
+                        {% for i in range(1, 9) %}
+                        <option value="{{ i }}">المستوى {{ i }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">اسم المقرر</label>
+                <input type="text" name="title" id="edit_title" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">الوصف</label>
+                <textarea name="description" id="edit_description" class="form-input" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">ربط المهارات</label>
+                <select name="skill_ids" id="edit_skill_ids" class="form-input" multiple style="min-height: 100px;">
+                    {% for skill in all_skills %}
+                    <option value="{{ skill.id }}">{{ skill.name }}</option>
+                    {% endfor %}
+                </select>
+                <small style="color: var(--text-muted);">اضغط Ctrl للاختيار المتعدد</small>
+            </div>
+            <div class="form-group">
+                <label class="form-label">المهارات (نص حر)</label>
+                <input type="text" name="skills_covered" id="edit_skills" class="form-input">
+            </div>
+            <div class="btn-group" style="justify-content: flex-end; margin-top: 20px;">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('editModal').style.display='none'">إلغاء</button>
+                <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function editCourse(id, code, title, level, desc, skills, linkedSkillIds) {
+    document.getElementById('editForm').action = '/college/courses/edit/' + id;
+    document.getElementById('edit_code').value = code;
+    document.getElementById('edit_title').value = title;
+    document.getElementById('edit_level').value = level;
+    document.getElementById('edit_description').value = desc;
+    document.getElementById('edit_skills').value = skills;
+    
+    // Select linked skills
+    var select = document.getElementById('edit_skill_ids');
+    for (var i = 0; i < select.options.length; i++) {
+        select.options[i].selected = linkedSkillIds.includes(parseInt(select.options[i].value));
+    }
+    
+    document.getElementById('editModal').style.display = 'flex';
+}
+</script>
+{% endblock %}
+

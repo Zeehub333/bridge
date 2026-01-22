@@ -1,0 +1,106 @@
+{% extends "unified_base.html" %}
+
+{% block title %}مخرجات التعلم{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">مخرجات التعلم</h1>
+        <p class="page-subtitle">إدارة مخرجات التعلم وربطها بالمهارات</p>
+    </div>
+    <button class="btn btn-primary" onclick="document.getElementById('addModal').style.display='flex'">
+        <i class="fas fa-plus"></i>
+        إضافة مخرج تعلم
+    </button>
+</div>
+
+<div class="card">
+    {% if outcomes %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>مخرج التعلم</th>
+                    <th>المقرر</th>
+                    <th>الوصف</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for outcome in outcomes %}
+                <tr>
+                    <td><strong>{{ outcome.title }}</strong></td>
+                    <td>
+                        {% if outcome.course_code %}
+                        <span class="badge badge-info">{{ outcome.course_code }}</span>
+                        {{ outcome.course_title }}
+                        {% else %}
+                        <span style="color: var(--text-muted);">عام</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ (outcome.description[:80] + '...') if outcome.description and outcome.description|length > 80 else (outcome.description or '-') }}</td>
+                    <td>
+                        <form action="{{ url_for('delete_outcome', outcome_id=outcome.id) }}" method="POST" style="display:inline">
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('حذف مخرج التعلم؟')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-graduation-cap"></i>
+        <h3>لا توجد مخرجات تعلم</h3>
+        <p>ابدأ بإضافة مخرجات التعلم لمقرراتك</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Add Modal -->
+<div id="addModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; z-index: 1000;">
+    <div class="card" style="max-width: 600px; width: 90%;">
+        <div class="card-header">
+            <h2 class="card-title">إضافة مخرج تعلم</h2>
+            <button onclick="document.getElementById('addModal').style.display='none'" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary);">&times;</button>
+        </div>
+        <form action="{{ url_for('add_outcome') }}" method="POST">
+            <div class="form-group">
+                <label class="form-label">عنوان مخرج التعلم *</label>
+                <input type="text" name="title" class="form-input" required placeholder="مثال: فهم أساسيات البرمجة">
+            </div>
+            <div class="form-group">
+                <label class="form-label">المقرر المرتبط</label>
+                <select name="course_id" class="form-input">
+                    <option value="">-- اختر المقرر (اختياري) --</option>
+                    {% for course in courses %}
+                    <option value="{{ course.id }}">{{ course.code }} - {{ course.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">الوصف</label>
+                <textarea name="description" class="form-input" rows="3" placeholder="وصف تفصيلي لمخرج التعلم..."></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">المهارات المرتبطة</label>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; max-height: 150px; overflow-y: auto;">
+                    {% for skill in skills %}
+                    <label style="display: flex; align-items: center; gap: 4px; padding: 6px 12px; background: rgba(255,255,255,0.05); border-radius: 20px; cursor: pointer;">
+                        <input type="checkbox" name="skills" value="{{ skill.id }}">
+                        {{ skill.name }}
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="btn-group" style="justify-content: flex-end; margin-top: 20px;">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('addModal').style.display='none'">إلغاء</button>
+                <button type="submit" class="btn btn-primary">حفظ</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

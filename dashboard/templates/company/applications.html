@@ -1,0 +1,148 @@
+{% extends "unified_base.html" %}
+
+{% block title %}طلبات التقديم{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-file-alt"></i>
+            طلبات التقديم
+        </h1>
+        <p class="page-subtitle">إدارة طلبات المتقدمين على الفرص الوظيفية</p>
+    </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="content-card" style="margin-bottom: 20px;">
+    <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
+        <div style="flex: 1; min-width: 200px;">
+            <select id="jobFilter" class="form-input" onchange="filterApplications()">
+                <option value="">كل الفرص</option>
+                {% for job in jobs %}
+                <option value="{{ job.id }}" {{ 'selected' if selected_job == job.id else '' }}>{{ job.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <a href="?status=all" class="btn {{ 'btn-primary' if not status or status == 'all' else 'btn-outline' }}" style="padding: 8px 14px;">الكل</a>
+            <a href="?status=pending" class="btn {{ 'btn-primary' if status == 'pending' else 'btn-outline' }}" style="padding: 8px 14px;">معلق</a>
+            <a href="?status=accepted" class="btn {{ 'btn-primary' if status == 'accepted' else 'btn-outline' }}" style="padding: 8px 14px;">مقبول</a>
+            <a href="?status=rejected" class="btn {{ 'btn-primary' if status == 'rejected' else 'btn-outline' }}" style="padding: 8px 14px;">مرفوض</a>
+        </div>
+    </div>
+</div>
+
+<!-- Applications List -->
+<div class="content-card">
+    {% if applications %}
+    <table class="table-light" style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background: #f8fafc; text-align: right;">
+                <th style="padding: 14px;">الطالب</th>
+                <th style="padding: 14px;">الفرصة</th>
+                <th style="padding: 14px;">تاريخ التقديم</th>
+                <th style="padding: 14px;">الحالة</th>
+                <th style="padding: 14px;">إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applications %}
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 14px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #3b82f6, #1d4ed8); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">
+                            {{ app.student_name[0] if app.student_name else 'U' }}
+                        </div>
+                        <div>
+                            <strong>{{ app.student_name }}</strong>
+                            <div style="font-size: 12px; color: #64748b;">{{ app.student_email }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td style="padding: 14px;">{{ app.job_title }}</td>
+                <td style="padding: 14px; color: #64748b; font-size: 13px;">
+                    {{ app.applied_at.strftime('%Y-%m-%d') if app.applied_at else '' }}
+                </td>
+                <td style="padding: 14px;">
+                    <span class="badge badge-{{ 'warning' if app.status == 'pending' else 'success' if app.status == 'accepted' else 'error' }}">
+                        {{ 'معلق' if app.status == 'pending' else 'مقبول' if app.status == 'accepted' else 'مرفوض' }}
+                    </span>
+                </td>
+                <td style="padding: 14px;">
+                    <div style="display: flex; gap: 8px;">
+                        <a href="{{ url_for('company_student_profile', student_id=app.student_id) }}" class="btn btn-outline" style="padding: 6px 10px; font-size: 12px;" title="عرض الملف">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        {% if app.status == 'pending' %}
+                        <form action="{{ url_for('company_update_application', app_id=app.id) }}" method="POST" style="display: inline;">
+                            <input type="hidden" name="status" value="accepted">
+                            <button type="submit" class="btn btn-outline" style="padding: 6px 10px; font-size: 12px; color: #22c55e;" title="قبول">
+                                <i class="fas fa-check"></i>
+                            </button>
+                        </form>
+                        <form action="{{ url_for('company_update_application', app_id=app.id) }}" method="POST" style="display: inline;">
+                            <input type="hidden" name="status" value="rejected">
+                            <button type="submit" class="btn btn-outline" style="padding: 6px 10px; font-size: 12px; color: #ef4444;" title="رفض">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                        <button onclick="sendInterview({{ app.id }}, '{{ app.student_email }}')" class="btn btn-outline" style="padding: 6px 10px; font-size: 12px;" title="دعوة مقابلة">
+                            <i class="fas fa-calendar"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align: center; padding: 60px; color: #94a3b8;">
+        <i class="fas fa-inbox" style="font-size: 50px; margin-bottom: 20px;"></i>
+        <h3>لا توجد طلبات تقديم</h3>
+        <p>ستظهر هنا طلبات المتقدمين على فرصك الوظيفية</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Interview Modal -->
+<div id="interviewModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div class="light-surface" style="border-radius: 12px; padding: 25px; width: 90%; max-width: 500px;">
+        <h3 style="margin: 0 0 20px;">إرسال دعوة مقابلة</h3>
+        <form action="{{ url_for('company_send_interview') }}" method="POST">
+            <input type="hidden" name="application_id" id="interviewAppId">
+            <div class="form-group">
+                <label class="form-label">تاريخ المقابلة</label>
+                <input type="datetime-local" name="interview_date" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">رابط أو مكان المقابلة</label>
+                <input type="text" name="location" class="form-input" placeholder="مثال: Zoom أو عنوان المكتب">
+            </div>
+            <div class="form-group">
+                <label class="form-label">ملاحظات إضافية</label>
+                <textarea name="notes" class="form-input" rows="3"></textarea>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button type="submit" class="btn btn-primary">إرسال الدعوة</button>
+                <button type="button" onclick="closeModal()" class="btn btn-outline">إلغاء</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function sendInterview(appId, email) {
+    document.getElementById('interviewAppId').value = appId;
+    document.getElementById('interviewModal').style.display = 'flex';
+}
+function closeModal() {
+    document.getElementById('interviewModal').style.display = 'none';
+}
+function filterApplications() {
+    const jobId = document.getElementById('jobFilter').value;
+    window.location.href = '?job=' + jobId;
+}
+</script>
+{% endblock %}

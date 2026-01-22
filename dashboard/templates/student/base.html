@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}جسر المستقبل{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="logo">🎓</div>
+                <h1>جسر المستقبل</h1>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="{{ url_for('my_dashboard') }}" class="nav-item {{ 'active' if request.endpoint == 'my_dashboard' else '' }}">
+                    <i class="fas fa-home"></i>
+                    <span>الرئيسية</span>
+                </a>
+                <a href="{{ url_for('student_academic_journey') }}" class="nav-item {{ 'active' if request.endpoint == 'student_academic_journey' else '' }}">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>رحلتي الدراسية</span>
+                </a>
+                <a href="{{ url_for('student_jobs') }}" class="nav-item {{ 'active' if request.endpoint == 'student_jobs' else '' }}">
+                    <i class="fas fa-briefcase"></i>
+                    <span>فرص العمل</span>
+                </a>
+                <a href="{{ url_for('student_skills') }}" class="nav-item {{ 'active' if request.endpoint in ['student_skills', 'add_skill', 'delete_skill'] else '' }}">
+                    <i class="fas fa-star"></i>
+                    <span>مهاراتي</span>
+                </a>
+                <a href="{{ url_for('student_projects') }}" class="nav-item {{ 'active' if request.endpoint in ['student_projects', 'add_project'] else '' }}">
+                    <i class="fas fa-project-diagram"></i>
+                    <span>مشاريعي</span>
+                </a>
+                <a href="{{ url_for('student_experience') }}" class="nav-item {{ 'active' if request.endpoint in ['student_experience', 'add_experience'] else '' }}">
+                    <i class="fas fa-briefcase"></i>
+                    <span>خبراتي</span>
+                </a>
+                <a href="{{ url_for('student_cv') }}" class="nav-item {{ 'active' if request.endpoint == 'student_cv' else '' }}">
+                    <i class="fas fa-file-alt"></i>
+                    <span>سيرتي الذاتية</span>
+                </a>
+                <a href="{{ url_for('student_inbox') }}" class="nav-item {{ 'active' if request.endpoint == 'student_inbox' else '' }}">
+                    <i class="fas fa-envelope"></i>
+                    <span>الرسائل</span>
+                </a>
+                <a href="{{ url_for('student_profile') }}" class="nav-item {{ 'active' if request.endpoint == 'student_profile' else '' }}">
+                    <i class="fas fa-user"></i>
+                    <span>ملفي الشخصي</span>
+                </a>
+                
+                <div class="nav-divider"></div>
+
+                <div class="nav-user-panel">
+                    <div class="nav-user-avatar">
+                        {% if session.get('profile_image') %}
+                        <img src="{{ url_for('static', filename='uploads/' + session.get('profile_image')) }}" alt="User">
+                        {% else %}
+                        {{ session.get('user_name', 'U')[0] }}
+                        {% endif %}
+                    </div>
+                    <div class="nav-user-actions">
+                        <a href="{{ url_for('student_profile') }}" class="nav-user-link">
+                            <i class="fas fa-user"></i>
+                            تعديل البروفايل
+                        </a>
+                        <a href="{{ url_for('web_settings') }}" class="nav-user-link">
+                            <i class="fas fa-key"></i>
+                            تغيير كلمة المرور
+                        </a>
+                    </div>
+                </div>
+                
+                <a href="{{ url_for('logout') }}" class="nav-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>تسجيل الخروج</span>
+                </a>
+            </nav>
+        </aside>
+        
+        <main class="main-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' }}"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

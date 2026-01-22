@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ project.title }} - استعراض المشروع</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --text-main: #1f2937;
+            --text-secondary: #4b5563;
+            --bg-light: #f3f4f6;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            max-width: 800px;
+            width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .project-title {
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        .student-name {
+            margin-top: 10px;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 30px;
+        }
+        .description-label {
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        .description {
+            line-height: 1.7;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+        }
+        .files-section {
+            border-top: 1px solid #e5e7eb;
+            padding-top: 20px;
+        }
+        .file-link {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-main);
+            margin-bottom: 10px;
+            transition: all 0.2s;
+        }
+        .file-link:hover {
+            border-color: var(--primary);
+            background: #eef2ff;
+        }
+        .file-icon {
+            font-size: 1.5rem;
+            margin-left: 15px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        .icon-pdf { background: #fee2e2; color: #dc2626; }
+        .icon-zip { background: #fef3c7; color: #d97706; }
+        .file-info { flex: 1; }
+        .file-name { font-weight: 600; display: block; }
+        .file-type { font-size: 0.9rem; color: var(--text-secondary); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="project-title">{{ project.title }}</h1>
+            <div class="student-name">بواسطة: {{ project.student_name }}</div>
+        </div>
+        <div class="content">
+            <div class="description-label">وصف المشروع</div>
+            <div class="description">
+                {{ project.description }}
+            </div>
+
+            {% if project.documentation_filename or project.implementation_filename %}
+            <div class="files-section">
+                <div class="description-label">ملفات المشروع</div>
+                
+                {% if project.documentation_filename %}
+                <a href="{{ url_for('static', filename='uploads/projects/' + project.documentation_filename) }}" class="file-link" download>
+                    <div class="file-icon icon-pdf"><i class="fas fa-file-pdf"></i></div>
+                    <div class="file-info">
+                        <span class="file-name">ملف التوثيق</span>
+                        <span class="file-type">PDF Document</span>
+                    </div>
+                    <i class="fas fa-download" style="color: var(--text-secondary);"></i>
+                </a>
+                {% endif %}
+
+                {% if project.implementation_filename %}
+                <a href="{{ url_for('static', filename='uploads/projects/' + project.implementation_filename) }}" class="file-link" download>
+                    <div class="file-icon icon-zip"><i class="fas fa-file-archive"></i></div>
+                    <div class="file-info">
+                        <span class="file-name">ملفات التنفيذ</span>
+                        <span class="file-type">ZIP Archive</span>
+                    </div>
+                    <i class="fas fa-download" style="color: var(--text-secondary);"></i>
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

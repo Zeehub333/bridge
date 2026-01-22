@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الملف الشخصي: {{ student.full_name }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #6366f1;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --bg-light: #f9fafb;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            margin: 0;
+            line-height: 1.6;
+        }
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        .avatar-circle {
+            width: 100px;
+            height: 100px;
+            background: white;
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 0 auto 20px;
+        }
+        .name { font-size: 2rem; margin: 0; font-weight: 700; }
+        .major { opacity: 0.9; font-size: 1.1rem; margin-top: 5px; }
+        
+        .container {
+            max-width: 900px;
+            margin: -30px auto 40px;
+            padding: 0 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--bg-light);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title i { color: var(--primary); }
+        
+        .skill-tag {
+            display: inline-block;
+            background: rgba(79, 70, 229, 0.1);
+            color: var(--primary);
+            padding: 6px 14px;
+            border-radius: 20px;
+            margin: 0 0 10px 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-right: 20px;
+            margin-bottom: 20px;
+            border-right: 2px solid #e5e7eb;
+        }
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 5px;
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 50%;
+        }
+        .timeline-title { font-weight: 700; font-size: 1.1rem; }
+        .timeline-meta { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 5px; }
+        
+        .project-item {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            transition: transform 0.2s;
+        }
+        .project-item:hover { transform: translateY(-2px); border-color: var(--primary); }
+        .project-title { font-weight: 700; font-size: 1.1rem; color: var(--primary); text-decoration: none; display: block; }
+        .project-desc { color: var(--text-muted); font-size: 0.95rem; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="profile-header">
+        <div class="avatar-circle">
+            {{ student.full_name[0] }}
+        </div>
+        <h1 class="name">{{ student.full_name }}</h1>
+        <div class="major">{{ student.major if student.major else 'طالب' }} | {{ student.university_name if student.university_name else 'جامعة سبأ' }}</div>
+    </div>
+
+    <div class="container">
+        <!-- Bio -->
+        <div class="card">
+            <h2 class="section-title"><i class="fas fa-user"></i> نبذة عني</h2>
+            <p style="color: var(--text-muted);">
+                {{ student.bio if student.bio else 'لم يتم إضافة نبذة شخصية بعد.' }}
+            </p>
+        </div>
+
+        <!-- Skills -->
+        {% if skills %}
+        <div class="card">
+            <h2 class="section-title"><i class="fas fa-star"></i> المهارات</h2>
+            <div>
+                {% for skill in skills %}
+                <span class="skill-tag">{{ skill.name }} - {{ skill.proficiency }}%</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Experience -->
+        {% if experiences %}
+        <div class="card">
+            <h2 class="section-title"><i class="fas fa-briefcase"></i> الخبرات</h2>
+            {% for exp in experiences %}
+            <div class="timeline-item">
+                <div class="timeline-title">{{ exp.title }}</div>
+                <div class="timeline-meta">{{ exp.company_name }} | {{ exp.start_date.strftime('%Y-%m') }} - {{ exp.end_date.strftime('%Y-%m') if exp.end_date else 'الآن' }}</div>
+                <p style="margin: 5px 0 0;">{{ exp.description }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Projects -->
+        {% if projects %}
+        <div class="card">
+            <h2 class="section-title"><i class="fas fa-project-diagram"></i> المشاريع</h2>
+            {% for project in projects %}
+            <div class="project-item">
+                <a href="{{ url_for('public_project', project_id=project.id) }}" class="project-title">
+                    {{ project.title }} <i class="fas fa-external-link-alt" style="font-size: 0.8em; margin-right: 5px;"></i>
+                </a>
+                <div class="project-desc">{{ project.description }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

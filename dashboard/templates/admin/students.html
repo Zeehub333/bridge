@@ -1,0 +1,180 @@
+{% extends "unified_base.html" %}
+
+{% block title %}إدارة الطلاب{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">إدارة الطلاب</h1>
+        <p class="page-subtitle">عرض وإدارة حسابات الطلاب والموافقة على الطلبات المعلقة</p>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+    <button class="tab-btn active" onclick="showTab('pending')">
+        <i class="fas fa-clock"></i>
+        قيد الانتظار
+        {% if pending|length > 0 %}
+        <span class="badge badge-warning" style="margin-right: 8px;">{{ pending|length }}</span>
+        {% endif %}
+    </button>
+    <button class="tab-btn" onclick="showTab('all')">
+        <i class="fas fa-users"></i>
+        جميع الطلاب
+    </button>
+</div>
+
+<!-- Pending Students Tab -->
+<div id="pending-tab" class="tab-content active">
+    {% if pending %}
+        {% for student in pending %}
+        <div class="student-card">
+            <div class="student-header">
+                <div>
+                    <h3 class="student-name">{{ student.full_name }}</h3>
+                    <p class="student-email">{{ student.email }}</p>
+                </div>
+                <div class="btn-group">
+                    <form action="{{ url_for('approve_student', student_id=student.id) }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-success btn-sm">
+                            <i class="fas fa-check"></i>
+                            موافقة
+                        </button>
+                    </form>
+                    <form action="{{ url_for('reject_student', student_id=student.id) }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            <i class="fas fa-times"></i>
+                            رفض
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="student-details">
+                <div class="student-detail">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>التخصص: {{ student.major or 'غير محدد' }}</span>
+                </div>
+                <div class="student-detail">
+                    <i class="fas fa-layer-group"></i>
+                    <span>المستوى: {{ student.academic_level or 'غير محدد' }}</span>
+                </div>
+                <div class="student-detail">
+                    <i class="fas fa-university"></i>
+                    <span>الكلية: {{ student.college_name or 'غير محددة' }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-check-circle"></i>
+            <h3>لا توجد طلبات معلقة</h3>
+            <p>تم معالجة جميع طلبات التسجيل</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- All Students Tab -->
+<div id="all-tab" class="tab-content">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="ابحث باسم الطالب أو البريد الإلكتروني..." onkeyup="filterStudents()">
+    </div>
+    
+    {% if all_students %}
+    <div class="table-container">
+        <table id="studentsTable">
+            <thead>
+                <tr>
+                    <th>الاسم</th>
+                    <th>البريد الإلكتروني</th>
+                    <th>التخصص</th>
+                    <th>المستوى</th>
+                    <th>الحالة</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in all_students %}
+                <tr>
+                    <td>{{ student.full_name }}</td>
+                    <td>{{ student.email }}</td>
+                    <td>{{ student.major or 'غير محدد' }}</td>
+                    <td>{{ student.academic_level or '-' }}</td>
+                    <td>
+                        {% if student.status == 'approved' %}
+                            <span class="badge badge-success">نشط</span>
+                        {% elif student.status == 'pending' %}
+                            <span class="badge badge-warning">معلق</span>
+                        {% else %}
+                            <span class="badge badge-danger">مرفوض</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="btn-group">
+                            {% if student.status == 'pending' %}
+                            <form action="{{ url_for('approve_student', student_id=student.id) }}" method="POST" style="display: inline;">
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                            <form action="{{ url_for('delete_student', student_id=student.id) }}" method="POST" style="display: inline;" onsubmit="return confirm('هل أنت متأكد من حذف هذا الطالب؟');">
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-user-graduate"></i>
+            <h3>لا يوجد طلاب</h3>
+            <p>لم يتم تسجيل أي طلاب بعد</p>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showTab(tabName) {
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    document.getElementById(tabName + '-tab').classList.add('active');
+    event.target.closest('.tab-btn').classList.add('active');
+}
+
+function filterStudents() {
+    const input = document.getElementById('searchInput');
+    const filter = input.value.toLowerCase();
+    const table = document.getElementById('studentsTable');
+    const rows = table.getElementsByTagName('tr');
+    
+    for (let i = 1; i < rows.length; i++) {
+        const name = rows[i].getElementsByTagName('td')[0];
+        const email = rows[i].getElementsByTagName('td')[1];
+        if (name && email) {
+            const nameText = name.textContent || name.innerText;
+            const emailText = email.textContent || email.innerText;
+            if (nameText.toLowerCase().indexOf(filter) > -1 || emailText.toLowerCase().indexOf(filter) > -1) {
+                rows[i].style.display = '';
+            } else {
+                rows[i].style.display = 'none';
+            }
+        }
+    }
+}
+</script>
+{% endblock %}

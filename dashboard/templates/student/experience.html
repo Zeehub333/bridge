@@ -1,0 +1,115 @@
+{% extends "unified_base.html" %}
+
+{% block title %}خبراتي{% endblock %}
+{% block taskbar_icon %}briefcase{% endblock %}
+{% block taskbar_color %}#a855f7{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">الخبرات المهنية</h1>
+        <p class="page-subtitle">أضف خبراتك العملية لتعزيز سيرتك الذاتية</p>
+    </div>
+
+</div>
+
+{% if experiences %}
+<div class="card">
+    {% for exp in experiences %}
+    <div class="student-card" style="margin-bottom: 16px;">
+        <div class="student-header">
+            <div style="display: flex; gap: 16px; align-items: flex-start; flex: 1;">
+                <div style="width: 50px; height: 50px; background: rgba(1, 103, 43, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-briefcase" style="color: var(--primary-light);"></i>
+                </div>
+                <div>
+                    <h3 class="student-name">{{ exp.title }}</h3>
+                    <p class="student-email">{{ exp.company_name }}</p>
+                    <span style="font-size: 12px; color: var(--text-muted);">
+                        {{ exp.start_date.strftime('%Y-%m') if exp.start_date else '' }} - 
+                        {{ exp.end_date.strftime('%Y-%m') if exp.end_date else 'الآن' }}
+                    </span>
+                    {% if exp.description %}
+                    <p style="margin-top: 8px; color: var(--text-secondary);">{{ exp.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            <form action="{{ url_for('delete_experience', exp_id=exp.id) }}" method="POST">
+                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('هل أنت متأكد من حذف هذه الخبرة؟')">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <i class="fas fa-briefcase"></i>
+        <h3>لم تضف أي خبرات بعد</h3>
+        <p>أضف خبراتك العملية لتعزيز سيرتك الذاتية</p>
+    </div>
+</div>
+{% endif %}
+
+<!-- Add Experience Modal -->
+<div id="addExpModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; z-index: 1000;">
+    <div class="card" style="max-width: 500px; width: 90%;">
+        <div class="card-header">
+            <h2 class="card-title">إضافة خبرة</h2>
+            <button onclick="document.getElementById('addExpModal').style.display='none'" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary);">&times;</button>
+        </div>
+        <form action="{{ url_for('add_experience') }}" method="POST">
+            <div class="form-group">
+                <label class="form-label">المسمى الوظيفي *</label>
+                <input type="text" name="title" class="form-input" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">اسم الشركة *</label>
+                <input type="text" name="company_name" class="form-input" required>
+            </div>
+            
+            <div style="display: flex; gap: 16px;">
+                <div class="form-group" style="flex: 1;">
+                    <label class="form-label">من تاريخ</label>
+                    <input type="date" name="start_date" class="form-input">
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label class="form-label">إلى تاريخ</label>
+                    <input type="date" name="end_date" class="form-input" placeholder="اتركه فارغاً إذا لازلت تعمل">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">الوصف</label>
+                <textarea name="description" class="form-input" rows="3" placeholder="أضف وصفاً مختصراً لمهامك"></textarea>
+            </div>
+            
+            <div class="btn-group" style="justify-content: flex-end; margin-top: 20px;">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('addExpModal').style.display='none'">إلغاء</button>
+                <button type="submit" class="btn btn-primary">حفظ</button>
+            </div>
+        </form>
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Enable Add Button for this page
+    document.addEventListener('DOMContentLoaded', function() {
+        const addBtn = document.getElementById('addBtn');
+        if(addBtn) {
+            addBtn.style.display = 'flex';
+            addBtn.title = 'إضافة خبرة';
+        }
+        
+        window.onAddButtonClick = function() {
+            document.getElementById('addExpModal').style.display = 'flex';
+        };
+    });
+</script>
+{% endblock %}

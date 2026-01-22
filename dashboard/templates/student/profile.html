@@ -1,0 +1,86 @@
+{% extends "unified_base.html" %}
+
+{% block title %}ملفي الشخصي{% endblock %}
+{% block taskbar_icon %}user{% endblock %}
+{% block taskbar_color %}#3b82f6{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">ملفي الشخصي</h1>
+        <p class="page-subtitle">عرض وتعديل معلوماتك الشخصية</p>
+    </div>
+</div>
+
+<div class="cards-flex-container">
+    <div class="card" style="text-align: center; margin-bottom: 24px; min-width: 300px;">
+        {% if student and student.profile_picture %}
+        <img src="{{ url_for('static', filename='uploads/profiles/' + student.profile_picture) }}" 
+             style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin: 0 auto 10px; border: 4px solid var(--primary);">
+        {% else %}
+        <div style="width: 120px; height: 120px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-size: 48px; color: white;">
+            {{ session.get('user_name', 'U')[0] }}
+        </div>
+        {% endif %}
+        
+        <form action="{{ url_for('student_upload_picture') }}" method="POST" enctype="multipart/form-data" style="margin-bottom: 15px;">
+            <input type="file" name="picture" id="picture" accept="image/*" style="display: none;" onchange="this.form.submit()">
+            <label for="picture" class="btn btn-outline" style="cursor: pointer; padding: 8px 16px; font-size: 13px;">
+                <i class="fas fa-camera"></i> تغيير الصورة
+            </label>
+        </form>
+        
+        <h2 style="margin-bottom: 4px;">{{ student.full_name if student else session.get('user_name') }}</h2>
+        <span class="badge badge-success">طالب</span>
+    </div>
+    
+    <div class="card" style="flex: 2; min-width: 350px;">
+        <form action="{{ url_for('student_profile') }}" method="POST">
+            <div class="form-group">
+                <label class="form-label">الاسم الكامل</label>
+                <input type="text" name="full_name" class="form-input" value="{{ student.full_name if student else '' }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">البريد الإلكتروني</label>
+                <input type="email" class="form-input" value="{{ student.email if student else '' }}" disabled>
+                <span style="font-size: 12px; color: var(--text-muted);">البريد الإلكتروني لا يمكن تغييره</span>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">رقم الهاتف</label>
+                <input type="tel" name="phone" class="form-input" value="{{ student.phone if student else '' }}" placeholder="05xxxxxxxx">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">نبذة عني (للسيرة الذاتية)</label>
+                <textarea name="bio" class="form-input" rows="4" placeholder="اكتب نبذة مختصرة عن نفسك، خبراتك، وما يميزك..." style="resize: vertical;">{{ student.bio if student else '' }}</textarea>
+                <span style="font-size: 12px; color: var(--text-muted);">ستظهر هذه النبذة في سيرتك الذاتية</span>
+            </div>
+            
+            <div style="display: flex; gap: 16px;">
+                <div class="form-group" style="flex: 1;">
+                    <label class="form-label">التخصص</label>
+                    <input type="text" class="form-input" value="{{ student.major if student else '' }}" disabled>
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label class="form-label">المستوى</label>
+                    <input type="text" class="form-input" value="{{ student.academic_level if student else '' }}" disabled>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">حالة الحساب</label>
+                <span class="badge {{ 'badge-success' if student and student.status == 'approved' else 'badge-warning' }}">
+                    {{ 'نشط' if student and student.status == 'approved' else 'قيد المراجعة' }}
+                </span>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 16px;">
+                <i class="fas fa-save"></i>
+                حفظ التغييرات
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

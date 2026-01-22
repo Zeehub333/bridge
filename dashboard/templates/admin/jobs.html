@@ -1,0 +1,145 @@
+{% extends "unified_base.html" %}
+
+{% block title %}إدارة الفرص{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">إدارة الفرص والوظائف</h1>
+        <p class="page-subtitle">عرض وإدارة فرص العمل والتدريب</p>
+    </div>
+    <button class="btn btn-primary" onclick="document.getElementById('addModal').style.display='flex'">
+        <i class="fas fa-plus"></i>
+        إضافة فرصة
+    </button>
+</div>
+
+<div class="card">
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>الوظيفة</th>
+                    <th>الشركة</th>
+                    <th>التخصص المطلوب</th>
+                    <th>المتقدمين</th>
+                    <th>التاريخ</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in jobs %}
+                <tr>
+                    <td><strong>{{ job.title }}</strong></td>
+                    <td>{{ job.company_name or '-' }}</td>
+                    <td>{{ job.required_major or 'جميع التخصصات' }}</td>
+                    <td>
+                        <a href="{{ url_for('job_applicants', job_id=job.id) }}" class="badge badge-info" style="cursor: pointer;">
+                            {{ job.applicants_count }} متقدم
+                        </a>
+                    </td>
+                    <td>{{ job.created_at.strftime('%Y-%m-%d') if job.created_at else '-' }}</td>
+                    <td>
+                        <div class="btn-group">
+                            <a href="{{ url_for('job_applicants', job_id=job.id) }}" class="btn btn-sm btn-outline">
+                                <i class="fas fa-users"></i>
+                            </a>
+                            <button class="btn btn-sm btn-outline" onclick="editJob({{ job.id }}, '{{ job.title }}', '{{ job.description or '' }}', '{{ job.required_major or '' }}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <form action="{{ url_for('delete_job', job_id=job.id) }}" method="POST" style="display:inline">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('هل أنت متأكد من حذف هذه الفرصة؟')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 40px;">
+                        <i class="fas fa-briefcase" style="font-size: 48px; color: var(--text-muted);"></i>
+                        <p style="margin-top: 16px;">لا توجد فرص مسجلة</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div id="addModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; z-index: 1000;">
+    <div class="card" style="max-width: 600px; width: 90%;">
+        <div class="card-header">
+            <h2 class="card-title">إضافة فرصة جديدة</h2>
+            <button onclick="document.getElementById('addModal').style.display='none'" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary);">&times;</button>
+        </div>
+        <form action="{{ url_for('add_job') }}" method="POST">
+            <div class="form-group">
+                <label class="form-label">المسمى الوظيفي *</label>
+                <input type="text" name="title" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">الشركة</label>
+                <select name="company_id" class="form-input">
+                    <option value="">-- اختر الشركة --</option>
+                    {% for comp in companies %}
+                    <option value="{{ comp.user_id }}">{{ comp.company_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">التخصص المطلوب</label>
+                <input type="text" name="required_major" class="form-input" placeholder="علوم الحاسب، نظم المعلومات...">
+            </div>
+            <div class="form-group">
+                <label class="form-label">الوصف *</label>
+                <textarea name="description" class="form-input" rows="4" required></textarea>
+            </div>
+            <div class="btn-group" style="justify-content: flex-end; margin-top: 20px;">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('addModal').style.display='none'">إلغاء</button>
+                <button type="submit" class="btn btn-primary">نشر الفرصة</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; z-index: 1000;">
+    <div class="card" style="max-width: 600px; width: 90%;">
+        <div class="card-header">
+            <h2 class="card-title">تعديل الفرصة</h2>
+            <button onclick="document.getElementById('editModal').style.display='none'" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary);">&times;</button>
+        </div>
+        <form id="editForm" method="POST">
+            <div class="form-group">
+                <label class="form-label">المسمى الوظيفي</label>
+                <input type="text" name="title" id="edit_title" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">التخصص المطلوب</label>
+                <input type="text" name="required_major" id="edit_major" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">الوصف</label>
+                <textarea name="description" id="edit_desc" class="form-input" rows="4"></textarea>
+            </div>
+            <div class="btn-group" style="justify-content: flex-end; margin-top: 20px;">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('editModal').style.display='none'">إلغاء</button>
+                <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function editJob(id, title, desc, major) {
+    document.getElementById('editForm').action = '/admin/jobs/edit/' + id;
+    document.getElementById('edit_title').value = title;
+    document.getElementById('edit_desc').value = desc;
+    document.getElementById('edit_major').value = major;
+    document.getElementById('editModal').style.display = 'flex';
+}
+</script>
+{% endblock %}

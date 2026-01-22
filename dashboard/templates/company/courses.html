@@ -1,0 +1,163 @@
+{% extends "unified_base.html" %}
+
+{% block title %}تغذية المناهج{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-book"></i>
+            التغذية الراجعة على المناهج
+        </h1>
+        <p class="page-subtitle">قدم تغذية راجعة للكليات حول المناهج الدراسية ومدى ملاءمتها لسوق العمل</p>
+    </div>
+</div>
+
+<!-- My Feedbacks -->
+<div class="content-card" style="margin-bottom: 20px;">
+    <div class="card-header">
+        <h3 class="card-title">تغذياتي السابقة</h3>
+    </div>
+    {% if my_feedbacks %}
+    <table class="table-light" style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background: #f8fafc; text-align: right;">
+                <th style="padding: 12px;">المقرر</th>
+                <th style="padding: 12px;">الكلية</th>
+                <th style="padding: 12px;">التقييم</th>
+                <th style="padding: 12px;">التاريخ</th>
+                <th style="padding: 12px;">إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fb in my_feedbacks %}
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 12px;">{{ fb.course_title }}</td>
+                <td style="padding: 12px; color: #64748b;">{{ fb.college_name }}</td>
+                <td style="padding: 12px;">
+                    <span class="badge badge-{{ 'success' if fb.rating >= 4 else 'warning' if fb.rating >= 3 else 'error' }}">
+                        {{ fb.rating }}/5
+                    </span>
+                </td>
+                <td style="padding: 12px; color: #64748b; font-size: 13px;">{{ fb.created_at.strftime('%Y-%m-%d') if fb.created_at else '' }}</td>
+                <td style="padding: 12px;">
+                    <a href="{{ url_for('company_edit_feedback', feedback_id=fb.id) }}" class="btn btn-outline" style="padding: 6px 10px; font-size: 12px;">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color: #94a3b8; text-align: center; padding: 20px;">لم تقدم أي تغذية راجعة بعد</p>
+    {% endif %}
+</div>
+
+<!-- Available Courses -->
+<div class="content-card">
+    <div class="card-header">
+        <h3 class="card-title">المقررات المتاحة للتقييم</h3>
+    </div>
+    
+    {% if courses %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px;">
+        {% for course in courses %}
+        <div style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 15px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <div>
+                    <h4 style="margin: 0 0 5px;">{{ course.title }}</h4>
+                    <p style="margin: 0; color: #64748b; font-size: 13px;">{{ course.code }}</p>
+                </div>
+                <span style="background: #eff6ff; color: #3b82f6; padding: 4px 10px; border-radius: 15px; font-size: 12px;">
+                    مستوى {{ course.level }}
+                </span>
+            </div>
+            <p style="font-size: 13px; color: #64748b; margin: 10px 0;">{{ course.college_name }}</p>
+            {% if course.skills_covered %}
+            <div style="display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0;">
+                {% for skill in course.skills_covered.split(',')[:3] %}
+                <span style="background: #f1f5f9; padding: 3px 8px; border-radius: 10px; font-size: 11px;">{{ skill.strip() }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+            <button onclick="openFeedbackModal({{ course.id }}, '{{ course.title }}')" class="btn btn-outline" style="width: 100%; margin-top: 10px;">
+                <i class="fas fa-comment"></i>
+                تقديم تغذية
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 60px; color: #94a3b8;">
+        <i class="fas fa-book" style="font-size: 50px; margin-bottom: 20px;"></i>
+        <h3>لا توجد مقررات</h3>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Feedback Modal -->
+<div id="feedbackModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div class="light-surface" style="border-radius: 12px; padding: 25px; width: 90%; max-width: 550px;">
+        <h3 style="margin: 0 0 5px;">تغذية راجعة</h3>
+        <p style="margin: 0 0 20px; color: #64748b;" id="feedbackCourseTitle"></p>
+        
+        <form action="{{ url_for('company_save_feedback') }}" method="POST">
+            <input type="hidden" name="course_id" id="feedbackCourseId">
+            
+            <div class="form-group">
+                <label class="form-label">تقييم مدى ملاءمة المقرر لسوق العمل</label>
+                <div style="display: flex; gap: 10px; font-size: 28px; color: #e2e8f0;" id="feedbackStars">
+                    {% for i in range(1, 6) %}
+                    <i class="fas fa-star" data-rating="{{ i }}" onclick="setFeedbackRating({{ i }})" style="cursor: pointer;"></i>
+                    {% endfor %}
+                </div>
+                <input type="hidden" name="rating" id="feedbackRatingInput" value="0">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">نقاط القوة</label>
+                <textarea name="strengths" class="form-input" rows="2" placeholder="ما الجوانب الإيجابية في المقرر؟"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">نقاط التحسين</label>
+                <textarea name="improvements" class="form-input" rows="2" placeholder="ما الجوانب التي تحتاج تحسين؟"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">مهارات مطلوبة في السوق وغير مغطاة</label>
+                <input type="text" name="missing_skills" class="form-input" placeholder="افصل بينها بفاصلة">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">ملاحظات إضافية</label>
+                <textarea name="comments" class="form-input" rows="3"></textarea>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button type="submit" class="btn btn-primary">إرسال التغذية</button>
+                <button type="button" onclick="closeFeedbackModal()" class="btn btn-outline">إلغاء</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openFeedbackModal(courseId, courseTitle) {
+    document.getElementById('feedbackCourseId').value = courseId;
+    document.getElementById('feedbackCourseTitle').textContent = courseTitle;
+    document.getElementById('feedbackModal').style.display = 'flex';
+}
+function closeFeedbackModal() {
+    document.getElementById('feedbackModal').style.display = 'none';
+}
+function setFeedbackRating(rating) {
+    document.getElementById('feedbackRatingInput').value = rating;
+    const stars = document.querySelectorAll('#feedbackStars i');
+    stars.forEach((star, index) => {
+        star.style.color = index < rating ? '#f59e0b' : '#e2e8f0';
+    });
+}
+</script>
+{% endblock %}

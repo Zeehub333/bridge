@@ -1,0 +1,96 @@
+{% extends "unified_base.html" %}
+
+{% block title %}لوحة الكلية{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">مرحباً، {{ session.get('college_name', 'الكلية') }} 🏛️</h1>
+        <p class="page-subtitle">لوحة إدارة الكلية</p>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon students">
+            <i class="fas fa-user-graduate"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ stats.get('students', 0) }}</h3>
+            <p>إجمالي الطلاب</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon pending">
+            <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ stats.get('pending', 0) }}</h3>
+            <p>طلبات قيد الانتظار</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon colleges">
+            <i class="fas fa-book"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ stats.get('courses', 0) }}</h3>
+            <p>المقررات</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon companies">
+            <i class="fas fa-comments"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ stats.get('feedback', 0) }}</h3>
+            <p>التغذية الراجعة</p>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Links -->
+<div class="card" style="margin-top: 24px;">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-bolt" style="color: var(--secondary);"></i>
+            إجراءات سريعة
+        </h2>
+    </div>
+    <div class="btn-group">
+        <a href="{{ url_for('college_students') }}" class="btn btn-primary">
+            <i class="fas fa-user-graduate"></i>
+            إدارة الطلاب
+        </a>
+        <a href="{{ url_for('college_courses') }}" class="btn btn-outline">
+            <i class="fas fa-book"></i>
+            إدارة المقررات
+        </a>
+        <a href="{{ url_for('college_feedback') }}" class="btn btn-outline">
+            <i class="fas fa-comments"></i>
+            التغذية الراجعة
+        </a>
+    </div>
+</div>
+
+{% if stats.get('pending', 0) > 0 %}
+<div class="card" style="margin-top: 24px; border-color: var(--warning);">
+    <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="width: 50px; height: 50px; background: rgba(210, 153, 34, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-user-clock" style="color: var(--warning); font-size: 24px;"></i>
+        </div>
+        <div style="flex: 1;">
+            <h3 style="margin: 0;">{{ stats.get('pending', 0) }} طلب تسجيل قيد الانتظار</h3>
+            <p style="margin: 4px 0 0; color: var(--text-secondary);">يرجى مراجعة طلبات التسجيل الجديدة</p>
+        </div>
+        <a href="{{ url_for('college_students') }}" class="btn btn-warning">
+            مراجعة الطلبات
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

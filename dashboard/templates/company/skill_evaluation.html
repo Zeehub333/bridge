@@ -1,0 +1,340 @@
+{% extends "unified_base.html" %}
+
+{% block title %}تقييم المهارات{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-clipboard-check"></i>
+            تقييم المهارات بمقياس Rubrics
+        </h1>
+        <p class="page-subtitle">تقييم مهارات الطلاب المرتبطة بمقرراتهم الدراسية</p>
+    </div>
+</div>
+
+<!-- Add Evaluation Card -->
+<div class="card" style="margin-bottom: 20px;">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-plus-circle"></i> إضافة تقييم جديد</h3>
+    </div>
+    <form id="evaluationForm" action="{{ url_for('company_add_skill_evaluation') }}" method="POST">
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; padding: 16px;">
+            <div class="form-group" style="margin: 0;">
+                <label class="form-label">الطالب</label>
+                <select name="student_id" id="studentSelect" class="form-input" required onchange="loadStudentSkills()">
+                    <option value="">اختر الطالب...</option>
+                    {% for student in students %}
+                    <option value="{{ student.id }}">{{ student.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin: 0;">
+                <label class="form-label">المهارة (من مقرراته)</label>
+                <select name="skill_id" id="skillSelect" class="form-input" required>
+                    <option value="">اختر الطالب أولاً...</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin: 0;">
+                <label class="form-label">&nbsp;</label>
+                <button type="button" onclick="showRubricModal()" class="btn btn-primary" style="width: 100%; height: 42px;">
+                    <i class="fas fa-star"></i> بدء التقييم
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Evaluations History -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-history"></i> سجل التقييمات</h3>
+    </div>
+    
+    {% if evaluations %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>الطالب</th>
+                    <th>المهارة</th>
+                    <th>المستوى</th>
+                    <th>التاريخ</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for eval in evaluations %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 35px; height: 35px; background: linear-gradient(135deg, #3b82f6, #1d4ed8); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">
+                                {{ eval.student_name[0] if eval.student_name else 'U' }}
+                            </div>
+                            <strong>{{ eval.student_name }}</strong>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge badge-info">{{ eval.skill_name }}</span>
+                    </td>
+                    <td>
+                        <div class="rubric-display">
+                            {% for i in range(1, 5) %}
+                            <span class="rubric-dot {% if i <= eval.level %}level-{{ eval.level }}{% endif %}"></span>
+                            {% endfor %}
+                            <span class="rubric-text">{{ ['مبتدئ', 'نامي', 'كفء', 'متقدم'][eval.level - 1] }}</span>
+                        </div>
+                    </td>
+                    <td style="color: var(--text-muted); font-size: 13px;">
+                        {{ eval.created_at.strftime('%Y-%m-%d') if eval.created_at else '' }}
+                    </td>
+                    <td>
+                        <div class="btn-group">
+                            <button onclick="viewEvaluation({{ eval.id }})" class="btn btn-sm btn-outline">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <form action="{{ url_for('company_delete_skill_evaluation', eval_id=eval.id) }}" method="POST" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('هل أنت متأكد من الحذف؟')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 60px; color: var(--text-muted);">
+        <i class="fas fa-clipboard-check" style="font-size: 50px; margin-bottom: 20px;"></i>
+        <h3>لا توجد تقييمات</h3>
+        <p>ابدأ بتقييم مهارات الطلاب باستخدام مقياس Rubrics</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Rubric Evaluation Modal -->
+<div id="rubricModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; overflow-y: auto;">
+    <div class="card" style="max-width: 700px; width: 95%; margin: 20px auto;">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-clipboard-check"></i> تقييم بمقياس Rubrics</h2>
+            <button onclick="closeRubricModal()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary);">&times;</button>
+        </div>
+        
+        <form action="{{ url_for('company_add_skill_evaluation') }}" method="POST">
+            <input type="hidden" name="student_id" id="modalStudentId">
+            <input type="hidden" name="skill_id" id="modalSkillId">
+            
+            <div style="padding: 20px;">
+                <div id="selectedInfo" style="background: rgba(59,130,246,0.1); padding: 16px; border-radius: 10px; margin-bottom: 20px;">
+                    <p style="margin: 0;"><strong>الطالب:</strong> <span id="selectedStudent">-</span></p>
+                    <p style="margin: 8px 0 0;"><strong>المهارة:</strong> <span id="selectedSkill">-</span></p>
+                </div>
+                
+                <h4 style="margin-bottom: 16px;">اختر مستوى الأداء:</h4>
+                
+                <div class="rubric-levels">
+                    <label class="rubric-option">
+                        <input type="radio" name="level" value="1" required>
+                        <div class="rubric-card level-1">
+                            <div class="level-header">
+                                <span class="level-number">1</span>
+                                <span class="level-name">مبتدئ (Beginning)</span>
+                            </div>
+                            <p class="level-desc">يحتاج إلى دعم كبير. يفهم المفاهيم الأساسية لكن يحتاج المزيد من الممارسة.</p>
+                        </div>
+                    </label>
+                    
+                    <label class="rubric-option">
+                        <input type="radio" name="level" value="2">
+                        <div class="rubric-card level-2">
+                            <div class="level-header">
+                                <span class="level-number">2</span>
+                                <span class="level-name">نامي (Developing)</span>
+                            </div>
+                            <p class="level-desc">يظهر فهماً جزئياً. قادر على تطبيق المهارة بإشراف محدود.</p>
+                        </div>
+                    </label>
+                    
+                    <label class="rubric-option">
+                        <input type="radio" name="level" value="3">
+                        <div class="rubric-card level-3">
+                            <div class="level-header">
+                                <span class="level-number">3</span>
+                                <span class="level-name">كفء (Competent)</span>
+                            </div>
+                            <p class="level-desc">يطبق المهارة باستقلالية. يحل المشكلات بفعالية مع أخطاء قليلة.</p>
+                        </div>
+                    </label>
+                    
+                    <label class="rubric-option">
+                        <input type="radio" name="level" value="4">
+                        <div class="rubric-card level-4">
+                            <div class="level-header">
+                                <span class="level-number">4</span>
+                                <span class="level-name">متقدم (Advanced)</span>
+                            </div>
+                            <p class="level-desc">يتقن المهارة بشكل استثنائي. يبتكر حلولاً ويوجه الآخرين.</p>
+                        </div>
+                    </label>
+                </div>
+                
+                <div class="form-group" style="margin-top: 20px;">
+                    <label class="form-label">ملاحظات إضافية</label>
+                    <textarea name="notes" class="form-input" rows="3" placeholder="أضف ملاحظاتك عن أداء الطالب في هذه المهارة..."></textarea>
+                </div>
+            </div>
+            
+            <div class="btn-group" style="justify-content: flex-end; padding: 16px; border-top: 1px solid var(--border-color);">
+                <button type="button" class="btn btn-outline" onclick="closeRubricModal()">إلغاء</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> حفظ التقييم</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.rubric-display {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.rubric-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #e2e8f0;
+}
+
+.rubric-dot.level-1 { background: #f59e0b; }
+.rubric-dot.level-2 { background: #3b82f6; }
+.rubric-dot.level-3 { background: #10b981; }
+.rubric-dot.level-4 { background: #8b5cf6; }
+
+.rubric-text {
+    margin-right: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.rubric-levels {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.rubric-option {
+    cursor: pointer;
+}
+
+.rubric-option input {
+    display: none;
+}
+
+.rubric-card {
+    padding: 16px;
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.rubric-option input:checked + .rubric-card {
+    border-color: currentColor;
+    background: rgba(59, 130, 246, 0.05);
+    transform: scale(1.02);
+}
+
+.rubric-card.level-1 { --level-color: #f59e0b; }
+.rubric-card.level-2 { --level-color: #3b82f6; }
+.rubric-card.level-3 { --level-color: #10b981; }
+.rubric-card.level-4 { --level-color: #8b5cf6; }
+
+.rubric-option input:checked + .rubric-card.level-1 { border-color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
+.rubric-option input:checked + .rubric-card.level-2 { border-color: #3b82f6; background: rgba(59, 130, 246, 0.1); }
+.rubric-option input:checked + .rubric-card.level-3 { border-color: #10b981; background: rgba(16, 185, 129, 0.1); }
+.rubric-option input:checked + .rubric-card.level-4 { border-color: #8b5cf6; background: rgba(139, 92, 246, 0.1); }
+
+.level-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.level-number {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--level-color);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.level-name {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.level-desc {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+    .rubric-levels {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+// Store students skills data
+const studentsSkills = {{ students_skills | tojson | safe }};
+
+function loadStudentSkills() {
+    const studentId = document.getElementById('studentSelect').value;
+    const skillSelect = document.getElementById('skillSelect');
+    
+    skillSelect.innerHTML = '<option value="">اختر المهارة...</option>';
+    
+    if (studentId && studentsSkills[studentId]) {
+        studentsSkills[studentId].forEach(skill => {
+            const option = document.createElement('option');
+            option.value = skill.id;
+            option.textContent = skill.name + (skill.course ? ` (${skill.course})` : '');
+            skillSelect.appendChild(option);
+        });
+    }
+}
+
+function showRubricModal() {
+    const studentId = document.getElementById('studentSelect').value;
+    const skillId = document.getElementById('skillSelect').value;
+    const studentName = document.getElementById('studentSelect').options[document.getElementById('studentSelect').selectedIndex].text;
+    const skillName = document.getElementById('skillSelect').options[document.getElementById('skillSelect').selectedIndex].text;
+    
+    if (!studentId || !skillId) {
+        alert('الرجاء اختيار الطالب والمهارة');
+        return;
+    }
+    
+    document.getElementById('modalStudentId').value = studentId;
+    document.getElementById('modalSkillId').value = skillId;
+    document.getElementById('selectedStudent').textContent = studentName;
+    document.getElementById('selectedSkill').textContent = skillName;
+    document.getElementById('rubricModal').style.display = 'flex';
+}
+
+function closeRubricModal() {
+    document.getElementById('rubricModal').style.display = 'none';
+}
+</script>
+{% endblock %}

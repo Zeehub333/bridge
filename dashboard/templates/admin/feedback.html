@@ -1,0 +1,48 @@
+{% extends "unified_base.html" %}
+
+{% block title %}التغذية الراجعة{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">التغذية الراجعة على المناهج</h1>
+        <p class="page-subtitle">ملاحظات الشركات على المقررات والمناهج الدراسية</p>
+    </div>
+</div>
+
+{% if reviews %}
+<div style="display: flex; flex-direction: column; gap: 20px;">
+    {% for review in reviews %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+            <div>
+                <h3 style="margin: 0;">{{ review.company_name or 'شركة غير محددة' }}</h3>
+                <span style="color: var(--text-muted);">إلى: {{ review.college_name or 'كلية غير محددة' }}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                {% for i in range(5) %}
+                <i class="fas fa-star" style="color: {{ 'var(--secondary)' if i < review.rating else 'var(--text-muted)' }};"></i>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div style="background: rgba(255,255,255,0.05); padding: 16px; border-radius: 8px; border-right: 4px solid var(--primary);">
+            <p style="margin: 0; line-height: 1.8;">{{ review.recommendation }}</p>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px; color: var(--text-muted);">
+            <span><i class="fas fa-calendar"></i> {{ review.created_at.strftime('%Y-%m-%d') if review.created_at else '-' }}</span>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <i class="fas fa-comments"></i>
+        <h3>لا توجد تغذية راجعة حالياً</h3>
+        <p>سيتم عرض ملاحظات الشركات على المناهج هنا عند إضافتها</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
